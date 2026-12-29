@@ -1,0 +1,48 @@
+{
+    "extends": ["config:recommended"],
+    "automerge": false,
+    "rangeStrategy": "bump",
+    "minimumReleaseAge": "12 hours",
+    "minimumReleaseAgePackageManagerSync": true,
+    "internalChecksFilter": "strict",
+    "dependencyDashboard": {
+        "enabled": true
+    },
+    "pinDigests": true,
+    "branchPrefix": "deps/",
+    "enabledManagers": ["github-actions", "devcontainer", "custom.regex"],
+    "packageRules": [
+        {
+            "matchUpdateTypes": ["major"],
+            "enabled": false
+        },
+        {
+            "matchDatasources": ["docker"],
+            "minimumReleaseAgeBehaviour": "timestamp-optional"
+        },
+        {
+            "matchPackageNames": ["*"],
+            "groupName": "all dependencies",
+            "groupSlug": "all"
+        },
+        {
+            "matchFileNames": [".github/workflows/assign-author.yml", ".github/workflows/deploy.yml", ".github/workflows/draft-release-notes.yml"],
+            "groupName": "deploy workflow actions",
+            "groupSlug": "deploy",
+            "automerge": false
+        },
+        {
+            "matchDepNames": ["*/scorecard-action"],
+            "groupName": "deploy workflow actions",
+            "groupSlug": "deploy",
+            "automerge": false
+        }
+    ],
+    "customManagers": [
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^\\.github/workflows/audit\\.yml$/"],
+            "matchStrings": ["#\\s*renovate:\\s*datasource=(?<datasource>docker)\\s+depName=(?<depName>\\S+)\\s*\\n(?:\\s*#.*\\n)*?\\s*[A-Z_]+_IMAGE:\\s*[^\\s:]+:(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[0-9a-f]{64})"]
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+# Deprecations in Keyholder's dependencies, which fail every test class from
+# Drupal 11.5. gitlab_templates adds this file to core's own list.
+# See https://www.drupal.org/node/3285162 for the format.
+#
+# Only other projects' deprecations belong here. Remove a line when the project
+# fixes it. A deprecation in Keyholder's own code must still fail.
+
+# The CI template sets SYMFONY_DEPRECATIONS_HELPER.
+%Using the SYMFONY_DEPRECATIONS_HELPER environment variable to configure test runs is deprecated in drupal:11\.5\.0%
