@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 43cbf04c-1c53-5ed4-aa14-842f6234d1df
+  bundle: booking
+  default_langcode: en
+  depends:
+    f945fe76-f189-5487-ac9c-6a9fd312b91d: user
+    ce6e613c-ff31-5dcd-a46b-0841d777f4d7: node
+default:
+  revision_uid:
+    -
+      entity: f945fe76-f189-5487-ac9c-6a9fd312b91d
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: f945fe76-f189-5487-ac9c-6a9fd312b91d
+  title:
+    -
+      value: 'River cabin, 2027-02-10'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-12'
+  field_people:
+    -
+      value: 2
+  field_start:
+    -
+      value: '2027-02-10'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: ce6e613c-ff31-5dcd-a46b-0841d777f4d7

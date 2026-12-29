@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 3ce497ed-23e0-5043-a1c3-5651af798817
+  bundle: booking
+  default_langcode: en
+  depends:
+    f5ddd8f8-7dbc-5623-a5aa-bde84725c154: user
+    6deeed6f-92b4-5738-a782-2a809e42b82a: node
+default:
+  revision_uid:
+    -
+      entity: f5ddd8f8-7dbc-5623-a5aa-bde84725c154
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: f5ddd8f8-7dbc-5623-a5aa-bde84725c154
+  title:
+    -
+      value: 'Box trailer, 2027-02-14'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-15'
+  field_people:
+    -
+      value: 1
+  field_start:
+    -
+      value: '2027-02-14'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 6deeed6f-92b4-5738-a782-2a809e42b82a

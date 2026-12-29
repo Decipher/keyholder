@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 1ad975ce-c185-5377-a851-e578309b781a
+  bundle: booking
+  default_langcode: en
+  depends:
+    550c8571-14ce-550e-a863-eb38183d1258: user
+    8e45d160-2fa4-571d-a2a9-067b1b0d4ebe: node
+    c5e778f9-8cc4-59e4-afce-65b2ed4aec1e: node
+default:
+  revision_uid:
+    -
+      entity: 550c8571-14ce-550e-a863-eb38183d1258
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 550c8571-14ce-550e-a863-eb38183d1258
+  title:
+    -
+      value: 'Wombat, Wagtail, 2026-12-21'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2026-12-28'
+  field_people:
+    -
+      value: 4
+  field_start:
+    -
+      value: '2026-12-21'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 8e45d160-2fa4-571d-a2a9-067b1b0d4ebe
+    -
+      entity: c5e778f9-8cc4-59e4-afce-65b2ed4aec1e

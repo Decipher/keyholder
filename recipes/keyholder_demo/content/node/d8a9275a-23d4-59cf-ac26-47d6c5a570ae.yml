@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: d8a9275a-23d4-59cf-ac26-47d6c5a570ae
+  bundle: booking
+  default_langcode: en
+  depends:
+    d28b1999-6819-5e32-a888-c9b590333940: user
+    4ac875b1-22fe-5def-a01a-3518e748e9f4: node
+default:
+  revision_uid:
+    -
+      entity: d28b1999-6819-5e32-a888-c9b590333940
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: d28b1999-6819-5e32-a888-c9b590333940
+  title:
+    -
+      value: 'Currawong, 2027-02-18'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-21'
+  field_people:
+    -
+      value: 2
+  field_start:
+    -
+      value: '2027-02-18'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 4ac875b1-22fe-5def-a01a-3518e748e9f4

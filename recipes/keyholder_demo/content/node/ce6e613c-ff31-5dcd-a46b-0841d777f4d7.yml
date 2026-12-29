@@ -1,0 +1,81 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: ce6e613c-ff31-5dcd-a46b-0841d777f4d7
+  bundle: bookable
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'River cabin'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_ahead:
+    -
+      value: P6M
+  field_approvers:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  field_arrival_days:
+    -
+      value: 1
+    -
+      value: 2
+    -
+      value: 3
+    -
+      value: 4
+    -
+      value: 5
+    -
+      value: 6
+  field_booked_by_parts:
+    -
+      value: false
+  field_description:
+    -
+      value: 'Three small bedrooms, a wood stove and a deck over the water, 20 minutes up the river road.'
+      format: plain_text
+  field_end_time:
+    -
+      value: '10:00'
+  field_max_length:
+    -
+      value: 7
+  field_min_length:
+    -
+      value: 2
+  field_needs_approval:
+    -
+      value: true
+  field_sleeps:
+    -
+      value: 6
+  field_start_time:
+    -
+      value: '14:00'
+  field_unit:
+    -
+      value: night
