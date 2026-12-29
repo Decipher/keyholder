@@ -182,7 +182,9 @@ final class Rules {
     $needs_approval = self::needsApproval($changed, $context);
     if (!$needs_approval) {
       $saved = $changed->with(['state' => Booking::CONFIRMED]);
-      return new Outcome($saved, mails: [['to' => 'member', 'template' => 'confirmed', 'booking' => $saved]]);
+      // A request that was waiting is booked now, so it is not only a change.
+      $template = $booking->state === Booking::CONFIRMED ? 'changed' : 'confirmed';
+      return new Outcome($saved, mails: [['to' => 'member', 'template' => $template, 'booking' => $saved]]);
     }
     $saved = $changed->with([
       'state' => Booking::WAITING,
