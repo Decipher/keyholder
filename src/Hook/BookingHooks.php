@@ -447,6 +447,7 @@ final class BookingHooks {
     $subjects = [
       'requested' => "A request for $things",
       'confirmed' => "Booked: $things",
+      'changed' => "Changed: $things",
       'declined' => "Not this time: $things",
       'cancelled' => "Cancelled: $things",
       'member_cancelled' => "A member cancelled: $things",
