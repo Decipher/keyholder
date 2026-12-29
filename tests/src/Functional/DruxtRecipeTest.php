@@ -16,6 +16,7 @@ use Drupal\views\Entity\View;
 use GuzzleHttp\RequestOptions;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Tests what a Druxt site gets from the Druxt recipe.
@@ -85,14 +86,27 @@ final class DruxtRecipeTest extends BrowserTestBase {
     $owners = array_filter($own['included'], fn (array $item): bool => $item['type'] === 'user--user');
     $this->assertSame([Quillbrook::ME], array_values(array_map(fn (array $user): string => $user['attributes']['display_name'], $owners)));
 
-    // Signing out of Drupal ends the Druxt site's access as well.
-    $this->drupalGet('user/logout');
-    $this->submitForm([], 'Log out');
-    $refused = $this->getHttpClient()->request('GET', $this->buildUrl('jsonapi/node/keyholder_booking'), [
+    // Signing out cancels the token, and ends the Drupal session behind it.
+    $revoked = $this->ask('POST', 'oauth/revoke', [
+      RequestOptions::FORM_PARAMS => [
+        'token' => $token,
+        'token_type_hint' => 'access_token',
+        'client_id' => 'keyholder',
+      ],
+    ]);
+    $this->assertSame(200, $revoked->getStatusCode());
+    $refused = $this->ask('GET', 'jsonapi/node/keyholder_booking', [
       RequestOptions::HEADERS => ['Authorization' => 'Bearer ' . $token],
-      RequestOptions::HTTP_ERRORS => FALSE,
     ]);
     $this->assertSame(401, $refused->getStatusCode());
+    $session = [RequestOptions::COOKIES => $this->getSessionCookies()];
+    $logout_token = (string) $this->ask('GET', 'session/logout/token', $session)->getBody();
+    $left = $this->ask('POST', 'user/logout', $session + [
+      RequestOptions::QUERY => ['_format' => 'json', 'token' => $logout_token],
+    ]);
+    $this->assertSame(204, $left->getStatusCode());
+    $this->drupalGet('user/login');
+    $this->assertSession()->fieldExists('pass');
 
     $this->drupalLogin($this->rootUser);
     $this->drupalGet('node/add/keyholder_thing');
@@ -163,6 +177,20 @@ final class DruxtRecipeTest extends BrowserTestBase {
     $body = (string) $response->getBody();
     $this->assertSame(200, $response->getStatusCode(), $body);
     return Json::decode($body);
+  }
+
+  /**
+   * Sends a request, and gives back any answer.
+   *
+   * @param string $method
+   *   The method.
+   * @param string $path
+   *   The path.
+   * @param array<string, mixed> $options
+   *   Guzzle's options.
+   */
+  private function ask(string $method, string $path, array $options): ResponseInterface {
+    return $this->getHttpClient()->request($method, $this->buildUrl($path), $options + [RequestOptions::HTTP_ERRORS => FALSE]);
   }
 
   /**

@@ -23,3 +23,7 @@
 %druxt_requirements without a #\[LegacyRequirementsHook\] attribute is deprecated%
 %Method "OpenIDConnectServer\\Repositories\\IdentityProviderInterface::getUserEntityByIdentifier\(\)" might add%
 %The \$(cacheable_metadata|resolved_url) not being an instance of [A-Za-z\\]+ is deprecated in decoupled_router:2\.0\.6%
+
+# Simple OAuth Revoke 3.0.0. The message does not name the caller, so PHPStan
+# is what finds this in Keyholder's own code.
+%Since symfony/http-foundation 7\.4: Request::get\(\) is deprecated%

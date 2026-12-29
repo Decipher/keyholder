@@ -7,10 +7,12 @@ recipes:
 install:
   - block
   - druxt
+  - logout_token
   - menu_link_content
   - olivero
   - pathauto
   - simple_oauth
+  - simple_oauth_revoke
   - views
 config:
   strict: false
