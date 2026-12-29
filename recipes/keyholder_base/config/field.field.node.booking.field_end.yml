@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_end
+    - node.type.booking
+id: node.booking.field_end
+field_name: field_end
+entity_type: node
+bundle: booking
+label: End
+description: 'The day they leave, the day after the last day, or the end time.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

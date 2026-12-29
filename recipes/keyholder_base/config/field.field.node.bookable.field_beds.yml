@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_beds
+    - node.type.bookable
+id: node.bookable.field_beds
+field_name: field_beds
+entity_type: node
+bundle: bookable
+label: Beds
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

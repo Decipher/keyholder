@@ -19,15 +19,15 @@ final class JsonApiErrorTest extends KeyholderKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['basic_auth', 'file', 'jsonapi', 'serialization'];
+  protected static $modules = ['basic_auth'];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installConfig(['jsonapi']);
-    $this->config('jsonapi.settings')->set('read_only', FALSE)->save();
+    // JSON:API reads whether it takes changes once per request.
+    $this->container = $this->container->get('kernel')->rebuildContainer();
     $this->container->get('router.builder')->rebuild();
   }
 

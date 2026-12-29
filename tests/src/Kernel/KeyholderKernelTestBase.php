@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\keyholder\Kernel;
 
-use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\Recipe\Recipe;
+use Drupal\Core\Recipe\RecipeRunner;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Test\AssertMailTrait;
-use Drupal\field\Entity\FieldConfig;
-use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
-use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\user\UserInterface;
@@ -38,6 +36,11 @@ abstract class KeyholderKernelTestBase extends KernelTestBase {
     'text',
     'filter',
     'options',
+    'path',
+    'path_alias',
+    'serialization',
+    'file',
+    'jsonapi',
     'office_hours',
     'keyholder',
   ];
@@ -81,11 +84,13 @@ abstract class KeyholderKernelTestBase extends KernelTestBase {
     parent::setUp();
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
+    $this->installEntitySchema('path_alias');
     $this->installSchema('node', ['node_access']);
     $this->installConfig(['system', 'user', 'node', 'filter', 'keyholder']);
     $this->config('keyholder.settings')->set('frozen_now', '2027-02-09T09:40')->set('timezone', 'Australia/Melbourne')->save();
     $this->config('system.site')->set('mail', 'club@example.com')->save();
-    $this->createContentModel();
+    $this->installConfig(['jsonapi']);
+    RecipeRunner::processRecipe(Recipe::createFromDirectory(dirname(__DIR__, 3) . '/recipes/keyholder_base'));
 
     // User 1 may do anything, so nobody in these tests is user 1.
     $this->createUser();
@@ -232,66 +237,6 @@ abstract class KeyholderKernelTestBase extends KernelTestBase {
     $this->container->get('state')->set('system.test_mail_collector', []);
     $this->container->get('keyholder.mailer')->destruct();
     return array_map(fn (array $mail): string => $mail['to'] . ': ' . $mail['subject'], array_values($this->getMails()));
-  }
-
-  /**
-   * Creates the content types and fields the rules read.
-   */
-  private function createContentModel(): void {
-    $people = ['target_type' => 'user'];
-    $nodes = ['target_type' => 'node'];
-    $many = FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED;
-    $types = [
-      'bookable' => [
-        'field_part_of' => ['entity_reference', $nodes],
-        'field_approvers' => ['entity_reference', $people, $many],
-        'field_unit' => ['string'],
-        'field_sleeps' => ['integer'],
-        'field_min_length' => ['integer'],
-        'field_max_length' => ['integer'],
-        'field_ahead' => ['string'],
-        'field_lead_days' => ['integer'],
-        'field_start_time' => ['string'],
-        'field_end_time' => ['string'],
-        'field_needs_approval' => ['boolean'],
-        'field_self_approval' => ['boolean'],
-        'field_booked_by_parts' => ['boolean'],
-        'field_open_hours' => ['office_hours', [], $many],
-      ],
-      'booking' => [
-        'field_things' => ['entity_reference', $nodes, $many],
-        'field_start' => ['string'],
-        'field_end' => ['string'],
-        'field_people' => ['integer'],
-        'field_note' => ['string'],
-        'field_state' => ['string'],
-        'field_asked_at' => ['string'],
-        'field_decided_by' => ['entity_reference', $people],
-        'field_decided_at' => ['string'],
-        'field_reason' => ['string'],
-      ],
-      'closure' => [
-        'field_thing' => ['entity_reference', $nodes],
-        'field_start' => ['string'],
-        'field_end' => ['string'],
-        'field_reason' => ['string'],
-      ],
-    ];
-    foreach ($types as $type => $fields) {
-      NodeType::create(['type' => $type, 'name' => $type])->save();
-      foreach ($fields as $name => $field) {
-        if (!FieldStorageConfig::loadByName('node', $name)) {
-          FieldStorageConfig::create([
-            'entity_type' => 'node',
-            'field_name' => $name,
-            'type' => $field[0],
-            'settings' => $field[1] ?? [],
-            'cardinality' => $field[2] ?? 1,
-          ])->save();
-        }
-        FieldConfig::create(['entity_type' => 'node', 'bundle' => $type, 'field_name' => $name, 'label' => $name])->save();
-      }
-    }
   }
 
 }

@@ -9,7 +9,7 @@ use Drupal\Core\Validation\Attribute\Constraint;
 use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 
 /**
- * Checks a booking against the booking rules, and how things are grouped.
+ * Checks a booking against the booking rules, and things and closures.
  *
  * The violations sit on the entity, not on a field: JSON:API drops field
  * violations for fields a PATCH did not send.
@@ -30,5 +30,10 @@ final class KeyholderConstraint extends SymfonyConstraint {
    * The message when a thing is part of a part.
    */
   public string $nested = 'Something that is part of another thing cannot have parts of its own.';
+
+  /**
+   * The message when a closure ends before it starts.
+   */
+  public string $backwards = 'The end must come after the start.';
 
 }

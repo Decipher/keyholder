@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.booking
+  module:
+    - node
+id: approver
+label: Approver
+weight: 5
+is_admin: false
+permissions:
+  - 'create booking content'
+  - 'edit own booking content'

@@ -1,0 +1,31 @@
+name: Keyholder
+description: 'Bookings for things a group shares: content types, roles and JSON:API access.'
+type: Site
+install:
+  - filter
+  - jsonapi
+  - keyholder
+  - node
+  - office_hours
+  - options
+  - path
+  - text
+  - user
+config:
+  strict: false
+  import:
+    # The description needs a text format, and a minimal site has none.
+    filter:
+      - filter.format.plain_text
+    node:
+      - core.entity_view_mode.node.full
+      - core.entity_view_mode.node.teaser
+      - system.action.node_delete_action
+      - system.action.node_publish_action
+      - system.action.node_save_action
+      - system.action.node_unpublish_action
+  actions:
+    # Members book and approvers decide through JSON:API.
+    jsonapi.settings:
+      simpleConfigUpdate:
+        read_only: false

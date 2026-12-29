@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_self_approval
+    - node.type.bookable
+id: node.bookable.field_self_approval
+field_name: field_self_approval
+entity_type: node
+bundle: bookable
+label: 'Approvers may accept their own requests'
+description: 'Choose N/A to use the setting of the thing it is part of, or the default.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

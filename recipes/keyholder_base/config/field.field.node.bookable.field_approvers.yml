@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_approvers
+    - node.type.bookable
+id: node.bookable.field_approvers
+field_name: field_approvers
+entity_type: node
+bundle: bookable
+label: Approvers
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    include_anonymous: false
+field_type: entity_reference

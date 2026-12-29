@@ -16,6 +16,7 @@ use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Field\FieldConfigBase;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
@@ -33,6 +34,36 @@ final class BookingHooks {
    * Booking fields only the rules set.
    */
   private const array SYSTEM_FIELDS = ['field_asked_at', 'field_decided_by', 'field_decided_at'];
+
+  /**
+   * What the text fields take, by content type: a pattern and an example.
+   */
+  private const array FORMATS = [
+    'bookable' => [
+      'field_ahead' => [self::PERIOD, 'P14D'],
+      'field_start_time' => [self::CLOCK, '14:00'],
+      'field_end_time' => [self::CLOCK, '10:00'],
+    ],
+    'closure' => [
+      'field_start' => [self::MOMENT, '2027-03-01'],
+      'field_end' => [self::MOMENT, '2027-03-02'],
+    ],
+  ];
+
+  /**
+   * An ISO 8601 period in whole days or longer.
+   */
+  private const string PERIOD = '/^P(?=\d)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?$/D';
+
+  /**
+   * A time of day.
+   */
+  private const string CLOCK = '/^([01]\d|2[0-3]):[0-5]\d$/D';
+
+  /**
+   * A date, or a date and time.
+   */
+  private const string MOMENT = '/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/D';
 
   /**
    * Outcomes waiting for their node to save.
@@ -96,6 +127,26 @@ final class BookingHooks {
         ->setCardinality(FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED)
         ->setClass(AvailabilityItemList::class),
     ];
+  }
+
+  /**
+   * Refuses text the rules cannot read, such as "2 weeks" for a period.
+   */
+  #[Hook('entity_bundle_field_info_alter')]
+  public function entityBundleFieldInfoAlter(array &$fields, EntityTypeInterface $entity_type, string $bundle): void {
+    if ($entity_type->id() !== 'node') {
+      return;
+    }
+    foreach (self::FORMATS[$bundle] ?? [] as $name => [$pattern, $example]) {
+      if (isset($fields[$name]) && $fields[$name] instanceof FieldConfigBase) {
+        $fields[$name]->addPropertyConstraints('value', [
+          'Regex' => [
+            'pattern' => $pattern,
+            'message' => new TranslatableMarkup('Write this like @example.', ['@example' => $example]),
+          ],
+        ]);
+      }
+    }
   }
 
   /**
