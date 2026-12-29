@@ -7,7 +7,9 @@ namespace Drupal\Tests\keyholder\Kernel;
 use Drupal\user\Entity\Role;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
+use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -102,6 +104,46 @@ final class AccessTest extends KeyholderKernelTestBase {
     $this->assertTrue($new->get('uid')->access('edit', $this->approver));
     $this->assertFalse($new->get('uid')->access('edit', $this->other));
     $this->assertFalse($this->booking->get('uid')->access('edit', $this->approver));
+  }
+
+  /**
+   * Names of members are not public, and members see only a few of them.
+   */
+  public function testWhoSeesNames(): void {
+    $neil = $this->person('neil', ['access content']);
+    $sees = fn (UserInterface $person, AccountInterface $account): bool => $person->access('view label', $account);
+
+    $visitor = new AnonymousUserSession();
+    $this->assertFalse($sees($this->member, $visitor));
+    $this->assertFalse($sees($this->approver, $visitor));
+    $this->assertFalse($sees($this->other, $this->member));
+    $this->assertFalse($sees($this->member, $this->other));
+
+    // Everyone sees themselves, and who decides about their bookings.
+    $this->assertTrue($sees($this->member, $this->member));
+    $this->assertTrue($sees($this->approver, $this->member));
+    // An approver sees anyone who may ask.
+    $this->assertTrue($sees($this->member, $this->approver));
+    $this->assertTrue($sees($this->other, $this->approver));
+
+    // People who take turns see each other.
+    Node::create([
+      'type' => 'season',
+      'title' => 'Christmas',
+      'field_things' => [$this->lodge->id()],
+      'field_season_start' => '12-20',
+      'field_season_end' => '01-10',
+      'field_rotation' => [$this->member->id(), $this->other->id()],
+      'field_rotation_from' => 2026,
+    ])->save();
+    $this->container->get('entity_type.manager')->getAccessControlHandler('user')->resetCache();
+    $this->assertTrue($sees($this->other, $this->member));
+    $this->assertFalse($sees($neil, $this->member));
+    $this->assertFalse($sees($this->member, $neil));
+
+    // Permissions that already open names still do.
+    $this->assertTrue($sees($this->member, $this->person('ada', ['administer bookings'])));
+    $this->assertTrue($sees($this->member, $this->person('greta', ['access user profiles'])));
   }
 
   /**

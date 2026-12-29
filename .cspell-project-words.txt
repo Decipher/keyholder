@@ -29,6 +29,7 @@ drevops
 drupalorg
 drupaltest
 drush
+druxt
 endcode
 ergebnis
 fffd
@@ -54,7 +55,9 @@ myextension
 nohup
 normalise
 noscript
+olivero
 palantirnet
+pathauto
 pcov
 phpcbf
 phpcodesniffer
