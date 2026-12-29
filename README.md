@@ -59,12 +59,12 @@ It adds the made-up Quillbrook Community Club. Sign in as `imogen`, a member, or
 Download the modules the Druxt recipe uses, then apply it. It includes the base recipe.
 
 ```bash
-composer require drupal/druxt drupal/pathauto drupal/simple_oauth
+composer require drupal/druxt drupal/logout_token drupal/pathauto drupal/simple_oauth drupal/simple_oauth_revoke
 php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_druxt
 drush simple-oauth:generate-keys ../keys
 ```
 
-It gives every thing an address and a picture, makes a list of things the front page, adds a main menu, and lets members sign in through Drupal. If you already have things, give them addresses at `/admin/config/search/path/update_bulk`.
+It gives every thing an address and a picture, makes a list of things the front page, adds a main menu, and lets members sign in and out through Drupal. If you already have things, give them addresses at `/admin/config/search/path/update_bulk`.
 
 Save the two key paths at `/admin/config/people/simple_oauth`. Then edit the _Keyholder Druxt site_ consumer at `/admin/config/services/consumer`, and set its redirect URI to your site's address, ending in `/callback`.
 
