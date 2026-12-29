@@ -7,6 +7,7 @@ namespace Drupal\Tests\keyholder\Kernel;
 use Drupal\user\Entity\Role;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
+use Drupal\keyholder\Hook\BookingHooks;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
@@ -126,16 +127,21 @@ final class AccessTest extends KeyholderKernelTestBase {
     $this->assertTrue($sees($this->member, $this->approver));
     $this->assertTrue($sees($this->other, $this->approver));
 
-    // People who take turns see each other.
-    Node::create([
+    // People who take turns see each other, once the season is published.
+    $season = Node::create([
       'type' => 'keyholder_season',
       'title' => 'Christmas',
+      'status' => 0,
       'keyholder_things' => [$this->lodge->id()],
       'keyholder_season_start' => '12-20',
       'keyholder_season_end' => '01-10',
       'keyholder_rotation' => [$this->member->id(), $this->other->id()],
       'keyholder_rotation_from' => 2026,
-    ])->save();
+    ]);
+    $season->save();
+    $this->container->get('entity_type.manager')->getAccessControlHandler('user')->resetCache();
+    $this->assertFalse($sees($this->other, $this->member));
+    $season->setPublished()->save();
     $this->container->get('entity_type.manager')->getAccessControlHandler('user')->resetCache();
     $this->assertTrue($sees($this->other, $this->member));
     $this->assertFalse($sees($neil, $this->member));
@@ -144,6 +150,21 @@ final class AccessTest extends KeyholderKernelTestBase {
     // Permissions that already open names still do.
     $this->assertTrue($sees($this->member, $this->person('ada', ['administer bookings'])));
     $this->assertTrue($sees($this->member, $this->person('greta', ['access user profiles'])));
+  }
+
+  /**
+   * Whoever can read every name can also filter by name.
+   */
+  public function testWhoFiltersByName(): void {
+    $name = $this->container->get('entity_field.manager')->getBaseFieldDefinitions('user')['name'];
+    $hooks = $this->container->get(BookingHooks::class);
+    $this->assertInstanceOf(BookingHooks::class, $hooks);
+    $refused = fn (AccountInterface $account): bool => $hooks->filterAccess($name, $account)->isForbidden();
+    $this->assertTrue($refused(new AnonymousUserSession()));
+    $this->assertTrue($refused($this->member));
+    foreach (['administer users', 'access user profiles', 'administer bookings'] as $permission) {
+      $this->assertFalse($refused($this->person(strtr($permission, ' ', '_'), [$permission])), $permission);
+    }
   }
 
   /**
