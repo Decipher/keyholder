@@ -19,6 +19,8 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Limit how much each member books in a week, month, year or season.
 - Choose the days a stay starts and ends, or book in blocks such as whole weeks.
 - Add seasons, such as school holidays, with their own rules each year.
+- Take turns at a season, moving on one member each year, until it opens to everyone.
+- Show approvers how much of each past season a member had.
 - Close a thing for repairs, with a reason.
 - Show everybody when a thing is free, but never who booked it.
 
@@ -45,6 +47,8 @@ It adds the thing, booking, closure and season content types, adds the Member an
 Things, bookings, closures and seasons are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.
 
 To decide on a booking, change only `field_state`, to `confirmed`, `declined` or `cancelled`. Declining, or cancelling somebody else's booking, also needs `field_reason`.
+
+Approvers also get `member_history` on a booking: the member's share of each recent season at that place.
 
 A refused booking returns one error for each broken rule:
 

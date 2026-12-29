@@ -8,6 +8,7 @@ use Drupal\keyholder\Rules\Violation;
 use Drupal\keyholder\BookingMailer;
 use Drupal\keyholder\BookingStore;
 use Drupal\keyholder\Field\AvailabilityItemList;
+use Drupal\keyholder\Field\HistoryItemList;
 use Drupal\keyholder\Field\TimezoneItemList;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
@@ -36,6 +37,11 @@ final class BookingHooks {
   private const array SYSTEM_FIELDS = ['field_asked_at', 'field_decided_by', 'field_decided_at'];
 
   /**
+   * Fields that say something about a member, so few people see them.
+   */
+  private const array PRIVATE_FIELDS = ['member_history', 'field_rotation', 'field_rotation_from'];
+
+  /**
    * What the text fields take, by content type: a pattern and an example.
    */
   private const array FORMATS = [
@@ -52,6 +58,7 @@ final class BookingHooks {
       'field_ahead' => [self::PERIOD, 'P14D'],
       'field_season_start' => [self::DAY, '12-20'],
       'field_season_end' => [self::DAY, '02-01'],
+      'field_open_before' => [self::PERIOD, 'P2M'],
     ],
   ];
 
@@ -66,9 +73,9 @@ final class BookingHooks {
   private const string CLOCK = '/^([01]\d|2[0-3]):[0-5]\d$/D';
 
   /**
-   * A day of any year.
+   * A day that every year has, so not 29 February.
    */
-  private const string DAY = '/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/D';
+  private const string DAY = '/^((0[13578]|1[02])-(0[1-9]|[12]\d|3[01])|(0[469]|11)-(0[1-9]|[12]\d|30)|02-(0[1-9]|1\d|2[0-8]))$/D';
 
   /**
    * A date, or a date and time.
@@ -109,11 +116,28 @@ final class BookingHooks {
   }
 
   /**
-   * Gives each thing its computed availability.
+   * Adds availability to things, and the member's history to bookings.
    */
   #[Hook('entity_bundle_field_info')]
   public function entityBundleFieldInfo(EntityTypeInterface $entity_type, string $bundle): array {
-    if ($entity_type->id() !== 'node' || $bundle !== 'bookable') {
+    if ($entity_type->id() !== 'node') {
+      return [];
+    }
+    if ($bundle === 'booking') {
+      return [
+        'member_history' => BaseFieldDefinition::create('keyholder_history')
+          ->setName('member_history')
+          ->setTargetEntityTypeId('node')
+          ->setTargetBundle('booking')
+          ->setLabel(new TranslatableMarkup('Member history'))
+          ->setDescription(new TranslatableMarkup("The member's past share of each season here. Approvers only."))
+          ->setComputed(TRUE)
+          ->setReadOnly(TRUE)
+          ->setCardinality(FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED)
+          ->setClass(HistoryItemList::class),
+      ];
+    }
+    if ($bundle !== 'bookable') {
       return [];
     }
     return [
@@ -343,10 +367,14 @@ final class BookingHooks {
   public function entityFieldAccess(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
     // Base fields such as uid have no target bundle, so ask the entity.
     $bundle = $field_definition->getTargetBundle() ?? $items?->getEntity()->bundle();
+    $name = $field_definition->getName();
+    $node = $items?->getEntity();
+    if ($operation === 'view' && $node instanceof NodeInterface && in_array($name, self::PRIVATE_FIELDS, TRUE)) {
+      return $this->viewAccess($name, $node, $account);
+    }
     if ($operation !== 'edit' || $field_definition->getTargetEntityTypeId() !== 'node' || $bundle !== 'booking') {
       return AccessResult::neutral();
     }
-    $name = $field_definition->getName();
     if (in_array($name, self::SYSTEM_FIELDS, TRUE)) {
       return AccessResult::forbidden('Set by the booking rules.');
     }
@@ -366,6 +394,22 @@ final class BookingHooks {
       return AccessResult::forbiddenIf(!$allowed)->cachePerPermissions()->cachePerUser()->setCacheMaxAge(0);
     }
     return AccessResult::neutral();
+  }
+
+  /**
+   * Hides a member's history, and whose turn it is, from everyone else.
+   */
+  private function viewAccess(string $name, NodeInterface $node, AccountInterface $account): AccessResultInterface {
+    $allowed = $account->hasPermission('administer bookings') || match ($name) {
+      'member_history' => $this->store->approvesAll($node, $account),
+      default => $this->store->sharesTurns($node, $account),
+    };
+    return AccessResult::forbiddenIf(!$allowed)
+      ->cachePerPermissions()
+      ->cachePerUser()
+      ->addCacheTags([BookingStore::CACHE_TAG])
+      // A season joins the history on its first day.
+      ->setCacheMaxAge($this->store->cacheFor());
   }
 
   /**

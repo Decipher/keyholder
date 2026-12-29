@@ -10,10 +10,13 @@ dependencies:
     - field.field.node.season.field_max_length
     - field.field.node.season.field_min_length
     - field.field.node.season.field_needs_approval
+    - field.field.node.season.field_open_before
     - field.field.node.season.field_open_hours
     - field.field.node.season.field_quota_max
     - field.field.node.season.field_quota_period
     - field.field.node.season.field_quota_unit
+    - field.field.node.season.field_rotation
+    - field.field.node.season.field_rotation_from
     - field.field.node.season.field_season_end
     - field.field.node.season.field_season_start
     - field.field.node.season.field_things
@@ -87,6 +90,14 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  field_open_before:
+    type: string_textfield
+    weight: 17
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
   field_open_hours:
     type: office_hours_exceptions
     weight: 3
@@ -113,6 +124,23 @@ content:
     weight: 12
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_rotation:
+    type: entity_reference_autocomplete
+    weight: 15
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_rotation_from:
+    type: number
+    weight: 16
+    region: content
+    settings:
+      placeholder: ''
     third_party_settings: {  }
   field_season_end:
     type: string_textfield

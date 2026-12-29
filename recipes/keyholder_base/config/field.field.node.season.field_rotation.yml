@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_rotation
+    - node.type.season
+id: node.season.field_rotation
+field_name: field_rotation
+entity_type: node
+bundle: season
+label: Turns
+description: 'Members who take turns at it, in order. The turn moves on one each year.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    include_anonymous: false
+field_type: entity_reference

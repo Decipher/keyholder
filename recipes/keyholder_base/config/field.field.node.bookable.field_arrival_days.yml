@@ -11,7 +11,7 @@ field_name: field_arrival_days
 entity_type: node
 bundle: bookable
 label: 'Start days'
-description: 'The days a stay or hire may start on. Empty allows any.'
+description: 'The days a stay or hire may start on. Empty uses the days of the thing this is part of, or allows any.'
 required: false
 translatable: true
 default_value: {  }

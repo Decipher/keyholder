@@ -66,7 +66,17 @@ final class ThingFieldsTest extends KeyholderKernelTestBase {
         'field_season_start 12-20' => TRUE,
         'field_season_end 20-12' => FALSE,
         'field_season_end 2-1' => FALSE,
+        'field_season_start 02-31' => FALSE,
+        'field_season_start 04-31' => FALSE,
+        'field_season_start 02-28' => TRUE,
+        // Most years have no 29 February.
+        'field_season_end 02-29' => FALSE,
+        'field_max_length -1' => FALSE,
+        'field_quota_max 0' => FALSE,
+        'field_quota_max 1' => TRUE,
         'field_ahead 1 year' => FALSE,
+        'field_open_before P2M' => TRUE,
+        'field_open_before 2 months' => FALSE,
       ],
     ];
   }
