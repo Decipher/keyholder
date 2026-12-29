@@ -23,6 +23,7 @@ final class JsonApiTest extends JsonApiTestBase {
     $this->checkVisitor();
     $this->checkMember();
     $this->checkApprover();
+    $this->checkFilters();
   }
 
   /**
@@ -32,15 +33,15 @@ final class JsonApiTest extends JsonApiTestBase {
     $booking = $this->bookingOf('rosa');
     // Bookings cannot be found by asking about them in another way.
     $queries = [
-      [],
-      ['include' => 'uid'],
-      ['sort' => 'uid.name'],
-      ['filter' => ['uid.name' => 'rosa']],
-      ['filter' => ['field_state' => 'confirmed']],
+      [200, []],
+      [200, ['include' => 'uid']],
+      [200, ['filter' => ['field_state' => 'confirmed']]],
+      [401, ['sort' => 'uid.name']],
+      [401, ['filter' => ['uid.name' => 'rosa']]],
     ];
-    foreach ($queries as $query) {
-      [, $document] = $this->call('GET', 'node/booking', query: $query);
-      $this->assertEmpty($document['data'] ?? [], Json::encode($query));
+    foreach ($queries as [$expected, $query]) {
+      [$status, $document] = $this->call('GET', 'node/booking', query: $query);
+      $this->assertSame([$expected, $expected === 200 ? [] : NULL], [$status, $document['data'] ?? NULL], Json::encode($query));
       $this->assertArrayNotHasKey('included', $document);
     }
     foreach (['', '/uid', '/relationships/uid', '/field_things'] as $rest) {
@@ -48,7 +49,8 @@ final class JsonApiTest extends JsonApiTestBase {
       $this->assertContains($status, [401, 403, 404], $rest);
       $this->assertStringNotContainsString('rosa', Json::encode($document));
     }
-    [, $document] = $this->call('GET', 'user/user');
+    [$status, $document] = $this->call('GET', 'user/user');
+    $this->assertSame(200, $status);
     $this->assertStringNotContainsString('rosa', Json::encode($document));
 
     [, $document] = $this->call('GET', 'node/bookable/' . $this->node('bookable', 'Tennis court')->uuid());
@@ -132,6 +134,31 @@ final class JsonApiTest extends JsonApiTestBase {
     $court = $this->bookingOf('rosa');
     [$status] = $this->patch($court, 'petra', ['field_state' => 'cancelled', 'field_reason' => 'x']);
     $this->assertSame(403, $status);
+  }
+
+  /**
+   * Nobody learns a private value by filtering or sorting on it.
+   */
+  private function checkFilters(): void {
+    $private = [
+      ['node/season', ['filter' => ['field_rotation_from' => '1999']]],
+      ['node/season', ['sort' => 'field_rotation_from']],
+      ['node/season', ['filter' => ['field_rotation.name' => 'rosa']]],
+      ['node/season', ['filter' => ['field_rotation.id' => $this->user('rosa')->uuid()]]],
+      ['node/bookable', ['filter' => ['field_approvers.name' => 'petra']]],
+      ['user/user', ['filter' => ['name' => 'petra']]],
+    ];
+    foreach ($private as [$path, $query]) {
+      foreach ([NULL, 'imogen'] as $name) {
+        [$status, $document] = $this->call('GET', $path, $name, query: $query);
+        $this->assertContains($status, [401, 403], $path . ' ' . Json::encode($query) . ' as ' . $name);
+        $this->assertArrayNotHasKey('data', $document);
+      }
+    }
+    // Everything else can still be filtered.
+    [$status, $document] = $this->call('GET', 'node/bookable', query: ['filter' => ['field_unit' => 'hour']]);
+    $this->assertSame(200, $status);
+    $this->assertNotEmpty($document['data']);
   }
 
   /**

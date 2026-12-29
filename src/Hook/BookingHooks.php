@@ -419,6 +419,29 @@ final class BookingHooks {
   }
 
   /**
+   * Stops JSON:API from filtering or sorting by a value that is private.
+   *
+   * There is no node or person to check here, only the field. A list that
+   * gets shorter would tell anyone who asks what the value is.
+   */
+  #[Hook('jsonapi_entity_field_filter_access')]
+  public function filterAccess(FieldDefinitionInterface $field_definition, AccountInterface $account): AccessResultInterface {
+    $name = $field_definition->getName();
+    [$private, $permission] = match ($field_definition->getTargetEntityTypeId()) {
+      'node' => [in_array($name, self::PRIVATE_FIELDS, TRUE), 'administer bookings'],
+      'user' => [$name === 'name', 'access user profiles'],
+      default => [FALSE, ''],
+    };
+    if (!$private) {
+      return AccessResult::neutral();
+    }
+    $allowed = $account->hasPermission('administer bookings')
+      || $account->hasPermission($permission)
+      || ($field_definition->getTargetEntityTypeId() === 'user' && $account->hasPermission('administer users'));
+    return AccessResult::forbiddenIf(!$allowed, 'This field is private.')->cachePerPermissions();
+  }
+
+  /**
    * Hides a member's history, and whose turn it is, from everyone else.
    */
   private function viewAccess(string $name, NodeInterface $node, AccountInterface $account): AccessResultInterface {
