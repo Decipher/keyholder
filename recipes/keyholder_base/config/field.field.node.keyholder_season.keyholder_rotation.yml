@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_rotation
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_rotation
+field_name: keyholder_rotation
+entity_type: node
+bundle: keyholder_season
+label: Turns
+description: 'Members who take turns at it, in order. The turn moves on one each year.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    include_anonymous: false
+field_type: entity_reference

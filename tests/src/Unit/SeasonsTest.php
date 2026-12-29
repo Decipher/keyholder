@@ -6,6 +6,7 @@ namespace Drupal\Tests\keyholder\Unit;
 
 use Drupal\keyholder\Rules\Booking;
 use Drupal\keyholder\Rules\Context;
+use Drupal\keyholder\Rules\Outcome;
 use Drupal\keyholder\Rules\Rules;
 use Drupal\keyholder\Rules\Season;
 use Drupal\keyholder\Rules\Settings;
@@ -17,7 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests seasons, member limits, changeover days and blocks.
+ * Tests seasons, member limits, changeover days, blocks and turns.
  */
 #[Group('keyholder')]
 final class SeasonsTest extends TestCase {
@@ -169,6 +170,38 @@ final class SeasonsTest extends TestCase {
   }
 
   /**
+   * When waiting requests do not count, the limit is checked on acceptance.
+   */
+  public function testLimitWhenAccepting(): void {
+    $first = $this->booking('wombat', '2027-03-07', '2027-03-14', Booking::CONFIRMED);
+    $second = $this->booking('wagtail', '2027-03-21', '2027-03-28', Booking::WAITING);
+    $accept = fn (Context $context): Outcome => Rules::transition($second, 'accept', 'admin', TRUE, $context, Q::NOW);
+
+    $violations = $accept($this->easter(['quotaCountsWaiting' => FALSE], [$first]))->violations;
+    $this->assertCount(1, $violations);
+    $this->assertSame('over_quota', $violations[0]->code);
+    $this->assertSame('This member already has 7 of up to 7 nights each Easter, so it can only be declined.', $violations[0]->text());
+
+    // Another waiting request uses up nothing yet.
+    $this->assertSame([], $accept($this->easter(['quotaCountsWaiting' => FALSE], [$first->with(['state' => Booking::WAITING])]))->violations);
+    // Otherwise it was checked when they asked, so a new limit is not used.
+    $this->assertSame([], $accept($this->easter([], [$first]))->violations);
+  }
+
+  /**
+   * Where seasons overlap, a booking counts in the first one only.
+   */
+  public function testOverlappingSeasons(): void {
+    $rules = ['quotaMax' => 1, 'quotaUnit' => 'bookings'];
+    $early = new Season('early', 'Early', ['lodge'], '03-01', '04-01', $rules);
+    $later = new Season('later', 'Later', ['lodge'], '03-15', '05-01', $rules);
+    $march = $this->booking('wombat', '2027-03-20', '2027-03-22', Booking::CONFIRMED);
+    $context = $this->context([], ['seasons' => [$early, $later]], [$march]);
+    $this->assertSame([], $this->codes($this->booking('wagtail', '2027-04-05', '2027-04-07'), $context));
+    $this->assertSame(['quota'], $this->codes($this->booking('wagtail', '2027-03-28', '2027-03-30'), $context));
+  }
+
+  /**
    * A limit works without a season, for each period.
    *
    * @param string $period
@@ -237,6 +270,88 @@ final class SeasonsTest extends TestCase {
   }
 
   /**
+   * Christmas at the lodge, with turns that started with Rosa in 2026.
+   */
+  private function christmas(?string $open_before = NULL): Season {
+    return new Season('xmas', 'Christmas', ['lodge'], '12-20', '01-05', [], ['rosa', Q::ME, 'callum'], 2026, $open_before);
+  }
+
+  /**
+   * The turn moves on one member each year, in both directions.
+   */
+  public function testTurnMovesOn(): void {
+    $season = $this->christmas();
+    $turns = array_map(fn (int $year): ?string => $season->turn($year . '-12-20'), range(2024, 2029));
+    $this->assertSame([Q::ME, 'callum', 'rosa', Q::ME, 'callum', 'rosa'], $turns);
+    $this->assertNull((new Season('x', 'X', [], '01-01', '02-01', []))->turn('2027-01-01'));
+  }
+
+  /**
+   * Only the member whose turn it is may book until the season opens.
+   */
+  public function testNotYourTurn(): void {
+    // Christmas 2027 is Imogen's. It opens to all on 20 October.
+    $context = $this->context([], ['seasons' => [$this->christmas('P2M')]]);
+    $rosa = $this->booking('wombat', '2027-12-22', '2027-12-26')->with(['member' => 'rosa']);
+    $violations = Rules::validate($rosa, $context, '2027-10-19T09:00');
+    $this->assertCount(1, $violations);
+    $this->assertSame('not_your_turn', $violations[0]->code);
+    $this->assertSame("Christmas is someone else's turn until 2027-10-20.", $violations[0]->text());
+    $this->assertNotContains(Q::ME, $violations[0]->params);
+
+    $this->assertSame([], Rules::validate($rosa->with(['member' => Q::ME]), $context, '2027-10-19T09:00'));
+    $this->assertSame([], Rules::validate($rosa, $context, '2027-10-20T09:00'));
+    // January belongs to the season that started in December.
+    $january = $rosa->with(['start' => '2028-01-02', 'end' => '2028-01-04']);
+    $this->assertSame('not_your_turn', Rules::validate($january, $context, '2027-10-19T09:00')[0]->code);
+
+    // Without an opening time, it is kept until the season starts.
+    $context = $this->context([], ['seasons' => [$this->christmas()]]);
+    $this->assertSame('not_your_turn', Rules::validate($rosa, $context, '2027-12-19T09:00')[0]->code);
+    $this->assertSame([], Rules::validate($rosa->with(['start' => '2027-12-23']), $context, '2027-12-20T09:00'));
+  }
+
+  /**
+   * History counts a member's confirmed bookings of the place, by season.
+   */
+  public function testHistory(): void {
+    $rosa = fn (string $thing, string $start, string $end, string $state): Booking => $this->booking($thing, $start, $end, $state)->with(['member' => 'rosa']);
+    $context = $this->context([], ['seasons' => [$this->christmas()]], [
+      $rosa('wombat', '2026-12-21', '2026-12-28', Booking::CONFIRMED),
+      $rosa('wagtail', '2027-01-02', '2027-01-03', Booking::CONFIRMED),
+      $rosa('bogong', '2025-12-22', '2025-12-24', Booking::CONFIRMED),
+      // None of these count.
+      $rosa('bogong', '2025-12-26', '2025-12-27', Booking::CANCELLED),
+      $rosa('cabin', '2025-12-26', '2025-12-27', Booking::CONFIRMED),
+      $this->booking('possum', '2025-12-26', '2025-12-27', Booking::CONFIRMED),
+    ]);
+    $expected = [
+      ['season' => 'Christmas', 'from' => '2026-12-20', 'units' => 8, 'bookings' => 2, 'turn' => TRUE],
+      ['season' => 'Christmas', 'from' => '2025-12-20', 'units' => 2, 'bookings' => 1, 'turn' => FALSE],
+      ['season' => 'Christmas', 'from' => '2024-12-20', 'units' => 0, 'bookings' => 0, 'turn' => FALSE],
+    ];
+    $history = fn (string $now): array => Rules::history('rosa', $context->things['possum'], $context, $now, 3);
+    $this->assertSame($expected, $history('2027-08-01T09:00'));
+    // A season joins the list on its first day.
+    $this->assertSame('2026-12-20', $history('2027-12-19T09:00')[0]['from']);
+    $this->assertSame('2027-12-20', $history('2027-12-20T09:00')[0]['from']);
+    // The cabin has no season, so it has no history.
+    $this->assertSame([], Rules::history('rosa', $context->things['cabin'], $context, Q::NOW));
+  }
+
+  /**
+   * Where seasons overlap, history shows a booking in the first one only.
+   */
+  public function testHistoryOfOverlappingSeasons(): void {
+    $early = new Season('early', 'Early', ['lodge'], '03-01', '04-01', []);
+    $later = new Season('later', 'Later', ['lodge'], '03-15', '05-01', []);
+    $march = $this->booking('wombat', '2027-03-20', '2027-03-22', Booking::CONFIRMED);
+    $context = $this->context([], ['seasons' => [$early, $later]], [$march]);
+    $history = Rules::history(Q::ME, $context->things['wombat'], $context, '2027-08-01T09:00', 1);
+    $this->assertSame(['Later' => 0, 'Early' => 1], array_column($history, 'bookings', 'season'));
+  }
+
+  /**
    * A season can change whether an approver has to say yes.
    */
   public function testSeasonApproval(): void {
@@ -245,6 +360,18 @@ final class SeasonsTest extends TestCase {
     $state = fn (Booking $b): string => Rules::transition($b, 'submit', Q::ME, FALSE, $context, Q::NOW)->booking->state;
     $this->assertSame(Booking::CONFIRMED, $state($this->booking('wagtail', '2027-05-10', '2027-05-12')));
     $this->assertSame(Booking::WAITING, $state($this->booking('wagtail', '2027-04-10', '2027-04-12')));
+  }
+
+  /**
+   * A season for one room counts, whichever room is picked first.
+   */
+  public function testSeasonOfTheSecondRoom(): void {
+    $season = new Season('wagtail', 'Wagtail week', ['wagtail'], '03-01', '05-01', ['quotaMax' => 1], ['rosa'], 2027, 'P1D');
+    $context = $this->context(['lodge' => ['ahead' => 'P1Y']], ['seasons' => [$season]]);
+    foreach ([['wagtail', 'echidna'], ['echidna', 'wagtail']] as $rooms) {
+      $request = new Booking(NULL, $rooms, '2027-03-08', '2027-03-10', Q::ME, 2);
+      $this->assertSame(['quota', 'not_your_turn'], $this->codes($request, $context));
+    }
   }
 
 }

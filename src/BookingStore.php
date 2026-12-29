@@ -132,6 +132,25 @@ final readonly class BookingStore {
   }
 
   /**
+   * Whether an account takes turns at a season, or approves its things.
+   */
+  public function sharesTurns(NodeInterface $season, AccountInterface $account): bool {
+    $id = (string) $account->id();
+    if (in_array($id, array_map(strval(...), array_column($season->get('keyholder_rotation')->getValue(), 'target_id')), TRUE)) {
+      return TRUE;
+    }
+    $ids = array_column($season->get('keyholder_things')->getValue(), 'target_id');
+    $context = $this->context($ids);
+    foreach ($context->things as $thing) {
+      // A place's parts are in the season too, and may have other approvers.
+      if (array_intersect($context->lineage($thing), $ids) !== [] && in_array($id, $context->approvers($thing), TRUE)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /**
    * How many seconds an answer that depends on the time may be cached.
    *
    * Every time zone is some quarters of an hour from UTC, so a new hour or day
@@ -191,9 +210,25 @@ final readonly class BookingStore {
         (string) $node->get('keyholder_season_start')->value,
         (string) $node->get('keyholder_season_end')->value,
         $this->ruleValues($node),
+        array_map(strval(...), array_column($node->get('keyholder_rotation')->getValue(), 'target_id')),
+        (int) $node->get('keyholder_rotation_from')->value,
+        $node->get('keyholder_open_before')->value ?: NULL,
       );
     }
     return $seasons;
+  }
+
+  /**
+   * A booking member's past share of each season at the booked place.
+   *
+   * @return array<int, array<string, mixed>>
+   *   One row for each season, newest first.
+   */
+  public function history(NodeInterface $booking): array {
+    $ids = array_column($booking->get('keyholder_things')->getValue(), 'target_id');
+    $context = $this->context($ids);
+    $thing = $context->things[(string) reset($ids)] ?? NULL;
+    return $thing === NULL ? [] : Rules::history((string) $booking->getOwnerId(), $thing, $context, $this->now());
   }
 
   /**

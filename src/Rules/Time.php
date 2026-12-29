@@ -94,6 +94,13 @@ final class Time {
   }
 
   /**
+   * A date less an ISO 8601 period, such as P2M.
+   */
+  public static function subtractPeriod(string $date, string $period): string {
+    return self::parse($date)->sub(new \DateInterval($period))->format('Y-m-d');
+  }
+
+  /**
    * The moment a booking starts: its start, or its first day at a set time.
    */
   public static function startMoment(string $start, string $unit, string $start_time): string {

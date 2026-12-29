@@ -9,7 +9,7 @@ field_name: keyholder_quota_max
 entity_type: node
 bundle: keyholder_thing
 label: 'Most per member'
-description: 'The most one member may book. Empty means no limit.'
+description: 'The most one member may book. Empty uses the limit of the thing this is part of, if it has one.'
 required: false
 translatable: true
 default_value: {  }

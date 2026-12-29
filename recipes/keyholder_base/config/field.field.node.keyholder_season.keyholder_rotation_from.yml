@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_rotation_from
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_rotation_from
+field_name: keyholder_rotation_from
+entity_type: node
+bundle: keyholder_season
+label: 'First turn in'
+description: 'The year the first member listed has the turn.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

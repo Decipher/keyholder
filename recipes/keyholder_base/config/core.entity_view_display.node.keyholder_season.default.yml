@@ -10,10 +10,13 @@ dependencies:
     - field.field.node.keyholder_season.keyholder_max_length
     - field.field.node.keyholder_season.keyholder_min_length
     - field.field.node.keyholder_season.keyholder_needs_approval
+    - field.field.node.keyholder_season.keyholder_open_before
     - field.field.node.keyholder_season.keyholder_open_hours
     - field.field.node.keyholder_season.keyholder_quota_max
     - field.field.node.keyholder_season.keyholder_quota_period
     - field.field.node.keyholder_season.keyholder_quota_unit
+    - field.field.node.keyholder_season.keyholder_rotation
+    - field.field.node.keyholder_season.keyholder_rotation_from
     - field.field.node.keyholder_season.keyholder_season_end
     - field.field.node.keyholder_season.keyholder_season_start
     - field.field.node.keyholder_season.keyholder_things
@@ -96,6 +99,15 @@ content:
     third_party_settings: {  }
     weight: 14
     region: content
+  keyholder_open_before:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 17
+    region: content
   keyholder_open_hours:
     type: office_hours_table
     label: above
@@ -154,6 +166,23 @@ content:
     settings: {  }
     third_party_settings: {  }
     weight: 12
+    region: content
+  keyholder_rotation:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 15
+    region: content
+  keyholder_rotation_from:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 16
     region: content
   keyholder_season_end:
     type: string
