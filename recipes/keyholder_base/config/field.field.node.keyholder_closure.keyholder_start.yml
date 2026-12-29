@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_start
+    - node.type.keyholder_closure
+id: node.keyholder_closure.keyholder_start
+field_name: keyholder_start
+entity_type: node
+bundle: keyholder_closure
+label: Start
+description: 'YYYY-MM-DD, or YYYY-MM-DDTHH:MM by the hour.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

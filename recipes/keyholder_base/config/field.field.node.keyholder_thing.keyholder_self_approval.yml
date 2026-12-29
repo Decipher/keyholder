@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_self_approval
+    - node.type.keyholder_thing
+id: node.keyholder_thing.keyholder_self_approval
+field_name: keyholder_self_approval
+entity_type: node
+bundle: keyholder_thing
+label: 'Approvers may accept their own requests'
+description: 'Choose N/A to use the setting of the thing it is part of, or the default.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

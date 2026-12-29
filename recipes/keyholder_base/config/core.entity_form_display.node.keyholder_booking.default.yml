@@ -1,0 +1,120 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.keyholder_booking.keyholder_asked_at
+    - field.field.node.keyholder_booking.keyholder_decided_at
+    - field.field.node.keyholder_booking.keyholder_decided_by
+    - field.field.node.keyholder_booking.keyholder_end
+    - field.field.node.keyholder_booking.keyholder_note
+    - field.field.node.keyholder_booking.keyholder_people
+    - field.field.node.keyholder_booking.keyholder_reason
+    - field.field.node.keyholder_booking.keyholder_start
+    - field.field.node.keyholder_booking.keyholder_state
+    - field.field.node.keyholder_booking.keyholder_things
+    - node.type.keyholder_booking
+  module:
+    - path
+id: node.keyholder_booking.default
+targetEntityType: node
+bundle: keyholder_booking
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 41
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  keyholder_end:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_note:
+    type: string_textarea
+    weight: 4
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_people:
+    type: number
+    weight: 3
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_reason:
+    type: string_textarea
+    weight: 6
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_start:
+    type: string_textfield
+    weight: 1
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_state:
+    type: options_select
+    weight: 5
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  keyholder_things:
+    type: entity_reference_autocomplete
+    weight: 0
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 42
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 40
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  keyholder_asked_at: true
+  keyholder_decided_at: true
+  keyholder_decided_by: true
+  promote: true
+  sticky: true

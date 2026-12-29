@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_end
+    - node.type.keyholder_closure
+id: node.keyholder_closure.keyholder_end
+field_name: keyholder_end
+entity_type: node
+bundle: keyholder_closure
+label: End
+description: 'The day it opens again, or the end time.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

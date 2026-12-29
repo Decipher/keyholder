@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_reason
+    - node.type.keyholder_booking
+id: node.keyholder_booking.keyholder_reason
+field_name: keyholder_reason
+entity_type: node
+bundle: keyholder_booking
+label: Reason
+description: 'Why it was declined or cancelled. The member sees it.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

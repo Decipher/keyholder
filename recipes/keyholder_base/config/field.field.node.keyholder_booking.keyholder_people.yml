@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_people
+    - node.type.keyholder_booking
+id: node.keyholder_booking.keyholder_people
+field_name: keyholder_people
+entity_type: node
+bundle: keyholder_booking
+label: People
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 1
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

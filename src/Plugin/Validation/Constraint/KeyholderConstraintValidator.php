@@ -44,6 +44,12 @@ final class KeyholderConstraintValidator extends ConstraintValidator implements 
     if ($entity->bundle() === 'keyholder_thing' && $this->store->nestsTooDeep($entity)) {
       $this->context->buildViolation($constraint->nested)->atPath('keyholder_part_of')->setCode('nested')->addViolation();
     }
+    if ($entity->bundle() === 'keyholder_closure') {
+      [$start, $end] = [(string) $entity->get('keyholder_start')->value, (string) $entity->get('keyholder_end')->value];
+      if ($start !== '' && $end !== '' && $end <= $start) {
+        $this->context->buildViolation($constraint->backwards)->setCode('end_before_start')->addViolation();
+      }
+    }
     if ($entity->bundle() !== 'keyholder_booking') {
       return;
     }

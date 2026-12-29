@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_sleeps
+    - node.type.keyholder_thing
+id: node.keyholder_thing.keyholder_sleeps
+field_name: keyholder_sleeps
+entity_type: node
+bundle: keyholder_thing
+label: 'Most people'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 1
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

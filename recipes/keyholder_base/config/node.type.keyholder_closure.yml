@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Closure
+type: keyholder_closure
+description: 'A time the club has closed a thing, with the reason.'
+help: null
+new_revision: false
+preview_mode: 1
+display_submitted: true

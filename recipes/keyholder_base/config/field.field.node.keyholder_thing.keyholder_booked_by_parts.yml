@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_booked_by_parts
+    - node.type.keyholder_thing
+id: node.keyholder_thing.keyholder_booked_by_parts
+field_name: keyholder_booked_by_parts
+entity_type: node
+bundle: keyholder_thing
+label: 'Booked by its parts only'
+description: 'Members book its rooms, not the whole.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

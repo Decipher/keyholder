@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.keyholder_booking
+  module:
+    - node
+id: keyholder_member
+label: Member
+weight: 4
+is_admin: false
+permissions:
+  - 'create keyholder_booking content'
+  - 'edit own keyholder_booking content'

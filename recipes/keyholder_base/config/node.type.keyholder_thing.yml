@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'Bookable thing'
+type: keyholder_thing
+description: 'Something members can book, such as a court, a cabin or a room.'
+help: null
+new_revision: false
+preview_mode: 1
+display_submitted: true

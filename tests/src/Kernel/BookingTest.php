@@ -110,8 +110,9 @@ final class BookingTest extends KeyholderKernelTestBase {
     $booking->set('keyholder_reason', 'Working bee that weekend');
     $this->assertSame([], $this->codes($booking));
 
+    // The field refuses a state it does not list, and so do the rules.
     $booking->set('keyholder_state', 'nonsense');
-    $this->assertSame(['bad_state_change'], $this->codes($booking));
+    $this->assertContains('bad_state_change', $this->codes($booking));
   }
 
   /**

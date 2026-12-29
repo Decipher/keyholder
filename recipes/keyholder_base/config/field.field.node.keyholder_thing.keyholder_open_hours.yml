@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_open_hours
+    - node.type.keyholder_thing
+  module:
+    - office_hours
+id: node.keyholder_thing.keyholder_open_hours
+field_name: keyholder_open_hours
+entity_type: node
+bundle: keyholder_thing
+label: Open
+description: 'For things booked by the hour.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: office_hours

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_state
+    - node.type.keyholder_booking
+  module:
+    - options
+id: node.keyholder_booking.keyholder_state
+field_name: keyholder_state
+entity_type: node
+bundle: keyholder_booking
+label: State
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: waiting
+default_value_callback: ''
+settings: {  }
+field_type: list_string

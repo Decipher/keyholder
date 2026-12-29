@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_approvers
+    - node.type.keyholder_thing
+id: node.keyholder_thing.keyholder_approvers
+field_name: keyholder_approvers
+entity_type: node
+bundle: keyholder_thing
+label: Approvers
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    include_anonymous: false
+field_type: entity_reference

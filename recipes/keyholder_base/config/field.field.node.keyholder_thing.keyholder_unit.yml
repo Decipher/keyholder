@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_unit
+    - node.type.keyholder_thing
+  module:
+    - options
+id: node.keyholder_thing.keyholder_unit
+field_name: keyholder_unit
+entity_type: node
+bundle: keyholder_thing
+label: 'Booked by the'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

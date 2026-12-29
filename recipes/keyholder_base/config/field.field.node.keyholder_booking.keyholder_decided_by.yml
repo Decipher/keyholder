@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_decided_by
+    - node.type.keyholder_booking
+id: node.keyholder_booking.keyholder_decided_by
+field_name: keyholder_decided_by
+entity_type: node
+bundle: keyholder_booking
+label: 'Decided by'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    include_anonymous: false
+field_type: entity_reference
