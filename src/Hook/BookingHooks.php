@@ -1,0 +1,338 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\keyholder\Hook;
+
+use Drupal\keyholder\Rules\Violation;
+use Drupal\keyholder\BookingMailer;
+use Drupal\keyholder\BookingStore;
+use Drupal\keyholder\Field\AvailabilityItemList;
+use Drupal\keyholder\Field\TimezoneItemList;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
+use Drupal\Core\Entity\EntityStorageException;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\node\NodeInterface;
+
+/**
+ * Wires the booking rules into node saves, access and JSON:API.
+ */
+final class BookingHooks {
+
+  /**
+   * Booking fields only the rules set.
+   */
+  private const array SYSTEM_FIELDS = ['field_asked_at', 'field_decided_by', 'field_decided_at'];
+
+  /**
+   * Outcomes waiting for their node to save.
+   *
+   * @var \WeakMap<\Drupal\node\NodeInterface, \Drupal\keyholder\Rules\Outcome>
+   */
+  private \WeakMap $outcomes;
+
+  /**
+   * Saves the rules make themselves.
+   *
+   * @var \WeakMap<\Drupal\node\NodeInterface, bool>
+   */
+  private \WeakMap $systemSaves;
+
+  public function __construct(
+    private readonly BookingStore $store,
+    private readonly BookingMailer $mailer,
+    private readonly AccountInterface $currentUser,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
+  ) {
+    $this->outcomes = new \WeakMap();
+    $this->systemSaves = new \WeakMap();
+  }
+
+  /**
+   * Checks every node save against the rules, on every write path.
+   */
+  #[Hook('entity_type_alter')]
+  public function entityTypeAlter(array &$entity_types): void {
+    $entity_types['node']->addConstraint('Keyholder');
+  }
+
+  /**
+   * Gives each thing its computed availability.
+   */
+  #[Hook('entity_bundle_field_info')]
+  public function entityBundleFieldInfo(EntityTypeInterface $entity_type, string $bundle): array {
+    if ($entity_type->id() !== 'node' || $bundle !== 'bookable') {
+      return [];
+    }
+    return [
+      'timezone' => BaseFieldDefinition::create('string')
+        ->setName('timezone')
+        ->setTargetEntityTypeId('node')
+        ->setTargetBundle('bookable')
+        ->setLabel(new TranslatableMarkup('Time zone'))
+        ->setDescription(new TranslatableMarkup('The time zone its start and end times are in.'))
+        ->setComputed(TRUE)
+        ->setReadOnly(TRUE)
+        ->setClass(TimezoneItemList::class),
+      'availability' => BaseFieldDefinition::create('keyholder_slot')
+        ->setName('availability')
+        ->setTargetEntityTypeId('node')
+        ->setTargetBundle('bookable')
+        ->setLabel(new TranslatableMarkup('Availability'))
+        ->setDescription(new TranslatableMarkup('When it is taken, waiting or closed, from now on. Never who booked.'))
+        ->setComputed(TRUE)
+        ->setReadOnly(TRUE)
+        ->setCardinality(FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED)
+        ->setClass(AvailabilityItemList::class),
+    ];
+  }
+
+  /**
+   * Applies the rules before a booking is saved, under the lock.
+   *
+   * The constraint has already checked this on JSON:API and form saves. This
+   * runs again inside the lock, and covers code that saves without
+   * validating first.
+   */
+  #[Hook('node_presave')]
+  public function nodePresave(NodeInterface $node): void {
+    if ($node->isSyncing() || isset($this->systemSaves[$node])) {
+      return;
+    }
+    if ($node->bundle() === 'bookable' && $this->store->nestsTooDeep($node)) {
+      throw new EntityStorageException('Something that is part of another thing cannot have parts of its own.');
+    }
+    if ($node->bundle() !== 'booking') {
+      return;
+    }
+    if (!$this->store->lock($node)) {
+      throw new EntityStorageException('Someone else is booking the same thing right now. Try again.');
+    }
+    $outcome = $this->store->evaluate($node, $this->currentUser);
+    if (!$outcome->ok()) {
+      throw new EntityStorageException(implode(' ', array_map(fn (Violation $v): string => $v->text(), $outcome->violations)));
+    }
+    $this->store->apply($node, $outcome->booking);
+    $this->outcomes[$node] = $outcome;
+  }
+
+  /**
+   * Gives a new booking a title, so it passes validation. Presave replaces it.
+   */
+  #[Hook('node_create')]
+  public function nodeCreate(NodeInterface $node): void {
+    if ($node->bundle() === 'booking' && !$node->label()) {
+      $node->setTitle('Booking');
+    }
+  }
+
+  /**
+   * Follows up a new booking.
+   */
+  #[Hook('node_insert')]
+  public function nodeInsert(NodeInterface $node): void {
+    $this->afterSave($node);
+  }
+
+  /**
+   * Follows up a changed booking.
+   */
+  #[Hook('node_update')]
+  public function nodeUpdate(NodeInterface $node): void {
+    $this->afterSave($node);
+  }
+
+  /**
+   * Drops cached availability when something is deleted.
+   */
+  #[Hook('node_delete')]
+  public function nodeDelete(NodeInterface $node): void {
+    if (in_array($node->bundle(), ['booking', 'closure', 'bookable'], TRUE)) {
+      $this->cacheTagsInvalidator->invalidateTags([BookingStore::CACHE_TAG]);
+    }
+  }
+
+  /**
+   * Saves the requests an acceptance declined, then queues the mails.
+   */
+  private function afterSave(NodeInterface $node): void {
+    if (in_array($node->bundle(), ['booking', 'closure', 'bookable'], TRUE)) {
+      $this->cacheTagsInvalidator->invalidateTags([BookingStore::CACHE_TAG]);
+    }
+    $outcome = $this->outcomes[$node] ?? NULL;
+    unset($this->outcomes[$node]);
+    if ($outcome === NULL) {
+      return;
+    }
+    $storage = $this->entityTypeManager->getStorage('node');
+    foreach ($outcome->declined as $declined) {
+      $other = $storage->load($declined->id);
+      if ($other instanceof NodeInterface) {
+        $this->store->apply($other, $declined);
+        $this->systemSaves[$other] = TRUE;
+        try {
+          $other->save();
+        }
+        finally {
+          unset($this->systemSaves[$other]);
+        }
+      }
+    }
+    // A new booking had no id when its mail was written.
+    $this->mailer->queue(array_map(fn (array $mail): array => ['booking' => $mail['booking']->with(['id' => $mail['booking']->id ?? (string) $node->id()])] + $mail, $outcome->mails));
+  }
+
+  /**
+   * Tags every thing, so its availability is rebuilt when bookings change.
+   */
+  #[Hook('node_load')]
+  public function nodeLoad(array $entities): void {
+    foreach ($entities as $node) {
+      if ($node->bundle() === 'bookable') {
+        // Bookings change availability, and so does time passing.
+        $node->addCacheTags([BookingStore::CACHE_TAG]);
+        $node->mergeCacheMaxAge($this->store->cacheFor());
+      }
+    }
+  }
+
+  /**
+   * Lets a booking be seen by its member, its things' approvers and admins.
+   */
+  #[Hook('node_access_records')]
+  public function nodeAccessRecords(NodeInterface $node): array {
+    if ($node->bundle() !== 'booking') {
+      return [];
+    }
+    $grant = fn (string $realm, int $gid): array => [
+      'realm' => $realm,
+      'gid' => $gid,
+      'grant_view' => 1,
+      'grant_update' => 1,
+      'grant_delete' => 0,
+    ];
+    $grants = [$grant('keyholder_member', (int) $node->getOwnerId()), $grant('keyholder_admin', 1)];
+    // By thing, not by approver, so a new approver sees older bookings too.
+    foreach (array_unique(array_column($node->get('field_things')->getValue(), 'target_id')) as $id) {
+      $grants[] = $grant('keyholder_approver', (int) $id);
+    }
+    return $grants;
+  }
+
+  /**
+   * Refuses a booking to anyone but its member, its approvers and admins.
+   *
+   * Grants keep bookings out of lists. This also holds if they are stale.
+   */
+  #[Hook('node_access')]
+  public function nodeAccess(NodeInterface $node, string $operation, AccountInterface $account): AccessResultInterface {
+    if ($node->bundle() !== 'booking') {
+      return AccessResult::neutral();
+    }
+    $allowed = $account->hasPermission('administer bookings')
+      || $account->hasPermission('bypass node access')
+      || ($account->isAuthenticated() && (string) $node->getOwnerId() === (string) $account->id())
+      || $this->store->approvesAny($node, $account);
+    return AccessResult::forbiddenIf(!$allowed)
+      ->cachePerPermissions()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheTags([BookingStore::CACHE_TAG]);
+  }
+
+  /**
+   * Matches people with the bookings they may see.
+   */
+  #[Hook('node_grants')]
+  public function nodeGrants(AccountInterface $account): array {
+    if ($account->isAnonymous()) {
+      return [];
+    }
+    return array_filter([
+      'keyholder_member' => [(int) $account->id()],
+      'keyholder_approver' => $this->store->approvedBy($account),
+      'keyholder_admin' => $account->hasPermission('administer bookings') ? [1] : [],
+    ]);
+  }
+
+  /**
+   * Keeps the fields the rules set out of clients' hands.
+   *
+   * @param string $operation
+   *   What is being done, such as 'edit'.
+   * @param \Drupal\Core\Field\FieldDefinitionInterface $field_definition
+   *   The field.
+   * @param \Drupal\Core\Session\AccountInterface $account
+   *   Who is doing it.
+   * @param \Drupal\Core\Field\FieldItemListInterface<\Drupal\Core\Field\FieldItemInterface>|null $items
+   *   The values, when there are any.
+   */
+  #[Hook('entity_field_access')]
+  public function entityFieldAccess(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+    // Base fields such as uid have no target bundle, so ask the entity.
+    $bundle = $field_definition->getTargetBundle() ?? $items?->getEntity()->bundle();
+    if ($operation !== 'edit' || $field_definition->getTargetEntityTypeId() !== 'node' || $bundle !== 'booking') {
+      return AccessResult::neutral();
+    }
+    $name = $field_definition->getName();
+    if (in_array($name, self::SYSTEM_FIELDS, TRUE)) {
+      return AccessResult::forbidden('Set by the booking rules.');
+    }
+    $admin = $account->hasPermission('administer bookings');
+    $booking = $items?->getEntity();
+    if ($name === 'uid') {
+      // Only an approver of every thing may book for someone else, and only
+      // when the booking is made. Nobody but an admin moves it later.
+      $allowed = $admin || ($booking instanceof NodeInterface && $booking->isNew() && $this->store->approvesAll($booking, $account));
+      // Core only lets "administer nodes" set the author, so say yes here.
+      return ($allowed ? AccessResult::allowed() : AccessResult::forbidden('Only an approver can book for someone else.'))
+        ->cachePerPermissions()->cachePerUser()->setCacheMaxAge(0);
+    }
+    if ($name === 'field_reason') {
+      // A reason comes from whoever declines or cancels for the club.
+      $allowed = $admin || ($booking instanceof NodeInterface && $this->store->approvesAll($booking, $account));
+      return AccessResult::forbiddenIf(!$allowed)->cachePerPermissions()->cachePerUser()->setCacheMaxAge(0);
+    }
+    return AccessResult::neutral();
+  }
+
+  /**
+   * Writes the booking mails. They link to the booking and hold no secrets.
+   */
+  #[Hook('mail')]
+  public function mail(string $key, array &$message, array $params): void {
+    /** @var \Drupal\keyholder\Rules\Booking $booking */
+    $booking = $params['booking'];
+    $context = $this->store->context($booking->things);
+    $things = implode(', ', array_map(fn (string $id) => $context->things[$id]->label ?? $id, $booking->things));
+    $when = $booking->start . ' to ' . $booking->end;
+    $subjects = [
+      'requested' => "A request for $things",
+      'confirmed' => "Booked: $things",
+      'declined' => "Not this time: $things",
+      'cancelled' => "Cancelled: $things",
+      'member_cancelled' => "A member cancelled: $things",
+    ];
+    $message['subject'] = $subjects[$key] ?? "Booking: $things";
+    $lines = [$things . ', ' . $when . '.'];
+    if ($booking->reason) {
+      $lines[] = $booking->reason;
+    }
+    if ($booking->id) {
+      $lines[] = $this->entityTypeManager->getStorage('node')->load($booking->id)?->toUrl('canonical', ['absolute' => TRUE])->toString() ?? '';
+    }
+    $message['body'] = array_filter($lines);
+  }
+
+}

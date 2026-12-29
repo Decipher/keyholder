@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\keyholder\Kernel;
+
+use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Tests booking through JSON:API, and how it says no.
+ */
+#[Group('keyholder')]
+#[RunTestsInSeparateProcesses]
+final class JsonApiErrorTest extends KeyholderKernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['basic_auth', 'file', 'jsonapi', 'serialization'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installConfig(['jsonapi']);
+    $this->config('jsonapi.settings')->set('read_only', FALSE)->save();
+    $this->container->get('router.builder')->rebuild();
+  }
+
+  /**
+   * Asks for the court over HTTP.
+   *
+   * @return array{0: int, 1: array<string, mixed>}
+   *   The status and the document.
+   */
+  private function ask(string $start, string $end, UserInterface $as): array {
+    $as->setPassword('quillbrook')->save();
+    $document = [
+      'data' => [
+        'type' => 'node--booking',
+        'attributes' => ['field_start' => $start, 'field_end' => $end, 'field_people' => 2],
+        'relationships' => ['field_things' => ['data' => [['type' => 'node--bookable', 'id' => $this->court->uuid()]]]],
+      ],
+    ];
+    $request = Request::create('/jsonapi/node/booking', 'POST', [], [], [], [
+      'PHP_AUTH_USER' => $as->getAccountName(),
+      'PHP_AUTH_PW' => 'quillbrook',
+      'CONTENT_TYPE' => 'application/vnd.api+json',
+      'HTTP_ACCEPT' => 'application/vnd.api+json',
+    ], (string) json_encode($document));
+    $response = $this->container->get('http_kernel')->handle($request);
+    return [$response->getStatusCode(), (array) json_decode((string) $response->getContent(), TRUE)];
+  }
+
+  /**
+   * A refusal names each broken rule and its limits.
+   */
+  public function testCodesAndLimits(): void {
+    [$status] = $this->ask('2027-02-10T10:00', '2027-02-10T11:00', $this->member);
+    $this->assertSame(201, $status);
+
+    [$status, $document] = $this->ask('2027-02-10T10:00', '2027-02-10T13:00', $this->other);
+    $this->assertSame(422, $status);
+    $this->assertSame(['too_long', 'taken'], array_column($document['errors'], 'code'));
+    $this->assertSame(2, $document['errors'][0]['meta']['max']);
+    $this->assertSame('2027-02-10T10:00', $document['errors'][1]['meta']['start']);
+    $this->assertStringNotContainsString('imogen', (string) json_encode($document));
+  }
+
+}

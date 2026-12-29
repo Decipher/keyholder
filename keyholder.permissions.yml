@@ -1,0 +1,4 @@
+administer bookings:
+  title: 'Administer bookings'
+  description: 'Accept, decline, cancel or change any booking, including your own requests.'
+  restrict access: true

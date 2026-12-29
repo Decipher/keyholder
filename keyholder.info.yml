@@ -3,3 +3,7 @@ type: module
 description: 'Bookings for things a group shares, such as a hall, a court or a holiday house.'
 package: Booking
 core_version_requirement: ^11.4
+dependencies:
+  - drupal:node
+  - drupal:user
+  - office_hours:office_hours

@@ -1,0 +1,18 @@
+services:
+  _defaults:
+    autowire: true
+
+  keyholder.store:
+    class: Drupal\keyholder\BookingStore
+  Drupal\keyholder\BookingStore: '@keyholder.store'
+
+  keyholder.mailer:
+    class: Drupal\keyholder\BookingMailer
+    tags:
+      - { name: needs_destruction }
+  Drupal\keyholder\BookingMailer: '@keyholder.mailer'
+
+  keyholder.error_subscriber:
+    class: Drupal\keyholder\EventSubscriber\BookingErrorSubscriber
+    tags:
+      - { name: event_subscriber }
