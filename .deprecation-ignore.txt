@@ -27,3 +27,6 @@
 # Simple OAuth Revoke 3.0.0. The message does not name the caller, so PHPStan
 # is what finds this in Keyholder's own code.
 %Since symfony/http-foundation 7\.4: Request::get\(\) is deprecated%
+
+# Magic Code, which only the emailed code recipe installs.
+%Using @EntityType annotation for plugin with ID magic_code is deprecated%
