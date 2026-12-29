@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: ee257077-c7c5-5c6e-a8fa-45cbdba5bdd0
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    d28b1999-6819-5e32-a888-c9b590333940: user
+    ab9bf110-60a4-5904-a429-7f7c9d9d5b1f: node
+default:
+  revision_uid:
+    -
+      entity: d28b1999-6819-5e32-a888-c9b590333940
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: d28b1999-6819-5e32-a888-c9b590333940
+  title:
+    -
+      value: 'Magpie, 2027-02-08'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-11'
+  keyholder_people:
+    -
+      value: 3
+  keyholder_start:
+    -
+      value: '2027-02-08'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: ab9bf110-60a4-5904-a429-7f7c9d9d5b1f

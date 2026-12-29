@@ -1,0 +1,33 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: f5ddd8f8-7dbc-5623-a5aa-bde84725c154
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: callum
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: callum@example.com
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: keyholder_member

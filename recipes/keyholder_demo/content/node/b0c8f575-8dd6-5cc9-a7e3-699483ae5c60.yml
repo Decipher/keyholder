@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: b0c8f575-8dd6-5cc9-a7e3-699483ae5c60
+  bundle: keyholder_closure
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    6deeed6f-92b4-5738-a782-2a809e42b82a: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'New tyres'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_end:
+    -
+      value: '2027-02-13'
+  keyholder_reason:
+    -
+      value: 'New tyres'
+  keyholder_start:
+    -
+      value: '2027-02-12'
+  keyholder_thing:
+    -
+      entity: 6deeed6f-92b4-5738-a782-2a809e42b82a

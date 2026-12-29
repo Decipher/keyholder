@@ -1,0 +1,33 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: c7e5ec70-c197-5db6-aa8c-3908431a6ce6
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: hugo
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: hugo@example.com
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: keyholder_member

@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 16fd1368-f48f-5a83-af5e-c0958de55a26
+  bundle: keyholder_thing
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    24dca82e-d3a3-5cff-aa32-8734b4afda43: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: Echidna
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_beds:
+    -
+      value: '1 double, 1 single'
+  keyholder_booked_by_parts:
+    -
+      value: false
+  keyholder_part_of:
+    -
+      entity: 24dca82e-d3a3-5cff-aa32-8734b4afda43
+  keyholder_sleeps:
+    -
+      value: 3

@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 7266b09a-cdfa-5769-a257-bd1404134136
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    17c840ef-c756-5e60-aa95-55f9c9ba3405: user
+    25475382-e71a-563a-a3d7-e544b5cd618b: node
+default:
+  revision_uid:
+    -
+      entity: 17c840ef-c756-5e60-aa95-55f9c9ba3405
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 17c840ef-c756-5e60-aa95-55f9c9ba3405
+  title:
+    -
+      value: 'Bogong, 2027-02-14'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-17'
+  keyholder_people:
+    -
+      value: 4
+  keyholder_start:
+    -
+      value: '2027-02-14'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: 25475382-e71a-563a-a3d7-e544b5cd618b

@@ -1,0 +1,62 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 4bdf4648-b343-5274-a80a-d8fce9c21b9e
+  bundle: keyholder_season
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    24dca82e-d3a3-5cff-aa32-8734b4afda43: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Easter at the lodge'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_arrival_days:
+    -
+      value: 7
+  keyholder_departure_days:
+    -
+      value: 7
+  keyholder_length_step:
+    -
+      value: 7
+  keyholder_min_length:
+    -
+      value: 7
+  keyholder_quota_max:
+    -
+      value: 7
+  keyholder_quota_period:
+    -
+      value: season
+  keyholder_season_end:
+    -
+      value: 04-17
+  keyholder_season_start:
+    -
+      value: 03-20
+  keyholder_things:
+    -
+      entity: 24dca82e-d3a3-5cff-aa32-8734b4afda43

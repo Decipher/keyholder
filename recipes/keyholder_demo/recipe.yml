@@ -1,0 +1,11 @@
+name: 'Keyholder demo'
+description: 'A made-up club with sample things, members and bookings. Only for trying Keyholder: every account has the same known password, and the clock is pinned.'
+type: Site
+recipes:
+  - keyholder_base
+config:
+  actions:
+    keyholder.settings:
+      simpleConfigUpdate:
+        frozen_now: '2027-02-09T09:40'
+        timezone: Australia/Melbourne

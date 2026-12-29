@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 9c4b3e13-a056-5878-a1b3-cc924a177528
+  bundle: keyholder_closure
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    ce6e613c-ff31-5dcd-a46b-0841d777f4d7: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Roof repairs'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_end:
+    -
+      value: '2027-02-25'
+  keyholder_reason:
+    -
+      value: 'Roof repairs'
+  keyholder_start:
+    -
+      value: '2027-02-22'
+  keyholder_thing:
+    -
+      entity: ce6e613c-ff31-5dcd-a46b-0841d777f4d7

@@ -1,0 +1,33 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 02e7b2f7-9def-5d44-af27-79ab00d94df7
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: priya
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: priya@example.com
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: keyholder_member

@@ -1,0 +1,33 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 60b4859e-9b54-54d9-a824-02e4c918cd48
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: rosa
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: rosa@example.com
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: keyholder_member

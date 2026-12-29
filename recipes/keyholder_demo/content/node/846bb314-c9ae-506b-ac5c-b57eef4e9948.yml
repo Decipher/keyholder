@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 846bb314-c9ae-506b-ac5c-b57eef4e9948
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    550c8571-14ce-550e-a863-eb38183d1258: user
+    25475382-e71a-563a-a3d7-e544b5cd618b: node
+    16fd1368-f48f-5a83-af5e-c0958de55a26: node
+default:
+  revision_uid:
+    -
+      entity: 550c8571-14ce-550e-a863-eb38183d1258
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 550c8571-14ce-550e-a863-eb38183d1258
+  title:
+    -
+      value: 'Bogong, Echidna, 2027-02-10'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-14'
+  keyholder_people:
+    -
+      value: 6
+  keyholder_start:
+    -
+      value: '2027-02-10'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: 25475382-e71a-563a-a3d7-e544b5cd618b
+    -
+      entity: 16fd1368-f48f-5a83-af5e-c0958de55a26

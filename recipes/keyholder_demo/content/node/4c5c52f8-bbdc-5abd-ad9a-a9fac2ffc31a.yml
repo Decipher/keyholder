@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 4c5c52f8-bbdc-5abd-ad9a-a9fac2ffc31a
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    e1c66fa4-ff0a-5be5-af97-a654752b41e3: user
+    d90957cd-9a43-5234-a40a-899bfe24eaaf: node
+default:
+  revision_uid:
+    -
+      entity: e1c66fa4-ff0a-5be5-af97-a654752b41e3
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: e1c66fa4-ff0a-5be5-af97-a654752b41e3
+  title:
+    -
+      value: 'Lyrebird, 2027-02-13'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-16'
+  keyholder_people:
+    -
+      value: 2
+  keyholder_start:
+    -
+      value: '2027-02-13'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: d90957cd-9a43-5234-a40a-899bfe24eaaf

@@ -42,6 +42,16 @@ php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_base
 
 It adds the thing, booking, closure and season content types, adds the Member and Approver roles, and lets JSON:API accept changes. It adds no content or accounts.
 
+To try Keyholder with sample content, apply the demo recipe to a new site instead:
+
+```bash
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_demo
+```
+
+It adds the made-up Quillbrook Community Club. Sign in as `imogen`, a member, or `petra`, an approver. The password is `quillbrook`.
+
+**Never apply the demo to a real site.** Every account has that password, and the clock stays at 9 February 2027.
+
 ## JSON:API
 
 Things, bookings, closures and seasons are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.

@@ -254,6 +254,22 @@ final class SeasonsTest extends TestCase {
   }
 
   /**
+   * The sample's own seasons agree with its bookings.
+   */
+  public function testSampleSeasons(): void {
+    $context = $this->context([], ['seasons' => Q::seasons()]);
+    $history = Rules::history('neil', $context->things['wombat'], $context, Q::NOW, 1);
+    $expected = [
+      'season' => 'Christmas at the lodge',
+      'from' => '2026-12-20',
+      'units' => 7,
+      'bookings' => 1,
+      'turn' => TRUE,
+    ];
+    $this->assertSame($expected, $history[0]);
+  }
+
+  /**
    * A season can run past new year, and counts as one.
    */
   public function testSeasonPastNewYear(): void {

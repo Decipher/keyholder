@@ -1,0 +1,65 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 6deeed6f-92b4-5738-a782-2a809e42b82a
+  bundle: keyholder_thing
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Box trailer'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_ahead:
+    -
+      value: P1M
+  keyholder_booked_by_parts:
+    -
+      value: false
+  keyholder_description:
+    -
+      value: 'A caged box trailer with a seven-pin plug.'
+      format: plain_text
+  keyholder_end_time:
+    -
+      value: '18:00'
+  keyholder_max_length:
+    -
+      value: 2
+  keyholder_min_length:
+    -
+      value: 1
+  keyholder_needs_approval:
+    -
+      value: false
+  keyholder_sleeps:
+    -
+      value: 1
+  keyholder_start_time:
+    -
+      value: '08:00'
+  keyholder_unit:
+    -
+      value: day

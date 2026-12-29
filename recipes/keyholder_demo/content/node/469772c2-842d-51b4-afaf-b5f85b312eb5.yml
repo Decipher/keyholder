@@ -1,0 +1,102 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 469772c2-842d-51b4-afaf-b5f85b312eb5
+  bundle: keyholder_thing
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Tennis court'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_ahead:
+    -
+      value: P14D
+  keyholder_booked_by_parts:
+    -
+      value: false
+  keyholder_description:
+    -
+      value: 'One hard court with lights, beside the hall. Rackets are in the shed.'
+      format: plain_text
+  keyholder_max_length:
+    -
+      value: 2
+  keyholder_min_length:
+    -
+      value: 1
+  keyholder_needs_approval:
+    -
+      value: false
+  keyholder_open_hours:
+    -
+      day: 1
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 2
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 3
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 4
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 5
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 6
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+    -
+      day: 0
+      all_day: false
+      starthours: 700
+      endhours: 2100
+      comment: ''
+  keyholder_sleeps:
+    -
+      value: 4
+  keyholder_unit:
+    -
+      value: hour

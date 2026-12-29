@@ -6,6 +6,7 @@ namespace Drupal\Tests\keyholder\Fixtures;
 
 use Drupal\keyholder\Rules\Booking;
 use Drupal\keyholder\Rules\Closure;
+use Drupal\keyholder\Rules\Season;
 use Drupal\keyholder\Rules\Thing;
 
 /**
@@ -13,7 +14,7 @@ use Drupal\keyholder\Rules\Thing;
  *
  * Every screen shows Tuesday 9 February 2027 at 9:40 am. The places, people
  * and bookings are invented. Member and thing ids are short machine names
- * here; the content import maps them to users and nodes.
+ * here. The demo recipe holds the same club as content.
  */
 final class Quillbrook {
 
@@ -119,6 +120,27 @@ final class Quillbrook {
   }
 
   /**
+   * The seasons.
+   *
+   * @return \Drupal\keyholder\Rules\Season[]
+   *   The seasons.
+   */
+  public static function seasons(): array {
+    return [
+      new Season('easter', 'Easter at the lodge', ['lodge'], '03-20', '04-17', [
+        'arrivalDays' => [7],
+        'departureDays' => [7],
+        'minLength' => 7,
+        'lengthStep' => 7,
+        'quotaMax' => 7,
+        'quotaPeriod' => 'season',
+      ]),
+      // Three families take turns. It opens to everyone in September.
+      new Season('christmas', 'Christmas at the lodge', ['lodge'], '12-20', '01-05', [], ['odette', 'neil', 'farah'], 2025, 'P3M'),
+    ];
+  }
+
+  /**
    * The closures.
    *
    * @return \Drupal\keyholder\Rules\Closure[]
@@ -218,6 +240,10 @@ final class Quillbrook {
     foreach ($nights as [$things, $arrive, $leave, $who, $state, $people]) {
       $rows[] = [$things, self::day($arrive), self::day($leave), $who, $state, $people];
     }
+
+    // The last two turns at the lodge for Christmas.
+    $rows[] = [['bogong'], '2025-12-22', '2025-12-29', 'odette', $ok, 4];
+    $rows[] = [['wombat', 'wagtail'], '2026-12-21', '2026-12-28', 'neil', $ok, 4];
 
     $bookings = [];
     foreach ($rows as $i => [$things, $start, $end, $who, $state, $people]) {

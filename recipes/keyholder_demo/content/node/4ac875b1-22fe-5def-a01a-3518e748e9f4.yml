@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 4ac875b1-22fe-5def-a01a-3518e748e9f4
+  bundle: keyholder_thing
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    24dca82e-d3a3-5cff-aa32-8734b4afda43: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: Currawong
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_beds:
+    -
+      value: '1 double bed'
+  keyholder_booked_by_parts:
+    -
+      value: false
+  keyholder_part_of:
+    -
+      entity: 24dca82e-d3a3-5cff-aa32-8734b4afda43
+  keyholder_sleeps:
+    -
+      value: 2

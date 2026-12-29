@@ -1,0 +1,60 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: d533cfef-63f3-5e00-a4c6-53bce65cf103
+  bundle: keyholder_season
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    9d622cb9-2e3c-5312-a589-c996d85dc23b: user
+    550c8571-14ce-550e-a863-eb38183d1258: user
+    fd0a6d35-0421-5e32-ab16-2b9aa25837c2: user
+    24dca82e-d3a3-5cff-aa32-8734b4afda43: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Christmas at the lodge'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_rotation:
+    -
+      entity: 9d622cb9-2e3c-5312-a589-c996d85dc23b
+    -
+      entity: 550c8571-14ce-550e-a863-eb38183d1258
+    -
+      entity: fd0a6d35-0421-5e32-ab16-2b9aa25837c2
+  keyholder_rotation_from:
+    -
+      value: 2025
+  keyholder_season_end:
+    -
+      value: 01-05
+  keyholder_season_start:
+    -
+      value: 12-20
+  keyholder_things:
+    -
+      entity: 24dca82e-d3a3-5cff-aa32-8734b4afda43
+  keyholder_open_before:
+    -
+      value: P3M

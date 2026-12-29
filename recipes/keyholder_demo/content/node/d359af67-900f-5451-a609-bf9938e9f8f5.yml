@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: d359af67-900f-5451-a609-bf9938e9f8f5
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    02e7b2f7-9def-5d44-af27-79ab00d94df7: user
+    469772c2-842d-51b4-afaf-b5f85b312eb5: node
+default:
+  revision_uid:
+    -
+      entity: 02e7b2f7-9def-5d44-af27-79ab00d94df7
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 02e7b2f7-9def-5d44-af27-79ab00d94df7
+  title:
+    -
+      value: 'Tennis court, 2027-02-09T18:00'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-09T20:00'
+  keyholder_people:
+    -
+      value: 2
+  keyholder_start:
+    -
+      value: '2027-02-09T18:00'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: 469772c2-842d-51b4-afaf-b5f85b312eb5

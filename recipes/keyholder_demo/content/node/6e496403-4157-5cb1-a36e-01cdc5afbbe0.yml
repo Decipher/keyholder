@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 6e496403-4157-5cb1-a36e-01cdc5afbbe0
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    06d816ef-bb66-5515-abb4-0ce4c778189d: user
+    8e45d160-2fa4-571d-a2a9-067b1b0d4ebe: node
+    e56934d7-82bd-5c25-a5ed-fa1b29d73582: node
+default:
+  revision_uid:
+    -
+      entity: 06d816ef-bb66-5515-abb4-0ce4c778189d
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 06d816ef-bb66-5515-abb4-0ce4c778189d
+  title:
+    -
+      value: 'Wombat, Possum, 2027-02-22'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-25'
+  keyholder_people:
+    -
+      value: 6
+  keyholder_start:
+    -
+      value: '2027-02-22'
+  keyholder_state:
+    -
+      value: waiting
+  keyholder_things:
+    -
+      entity: 8e45d160-2fa4-571d-a2a9-067b1b0d4ebe
+    -
+      entity: e56934d7-82bd-5c25-a5ed-fa1b29d73582

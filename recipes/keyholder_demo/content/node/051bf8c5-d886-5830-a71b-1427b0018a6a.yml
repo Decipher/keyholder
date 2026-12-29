@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 051bf8c5-d886-5830-a71b-1427b0018a6a
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    cc5e2cc1-1922-5fd5-ac57-f87f3390f018: user
+    cf10e03a-3ec7-5885-a07c-9ad997658427: node
+default:
+  revision_uid:
+    -
+      entity: cc5e2cc1-1922-5fd5-ac57-f87f3390f018
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: cc5e2cc1-1922-5fd5-ac57-f87f3390f018
+  title:
+    -
+      value: 'Two kayaks, 2027-02-13'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-14'
+  keyholder_people:
+    -
+      value: 1
+  keyholder_start:
+    -
+      value: '2027-02-13'
+  keyholder_state:
+    -
+      value: confirmed
+  keyholder_things:
+    -
+      entity: cf10e03a-3ec7-5885-a07c-9ad997658427

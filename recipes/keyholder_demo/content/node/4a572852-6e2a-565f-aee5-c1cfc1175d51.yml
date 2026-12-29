@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 4a572852-6e2a-565f-aee5-c1cfc1175d51
+  bundle: keyholder_booking
+  default_langcode: en
+  depends:
+    dace337a-76f8-58e7-abd0-28c6e4a882f6: user
+    49eedcd2-de94-5ca4-aeac-8d5166c5fe04: node
+default:
+  revision_uid:
+    -
+      entity: dace337a-76f8-58e7-abd0-28c6e4a882f6
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: dace337a-76f8-58e7-abd0-28c6e4a882f6
+  title:
+    -
+      value: 'Club hall, 2027-02-13T15:00'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  keyholder_end:
+    -
+      value: '2027-02-13T18:00'
+  keyholder_people:
+    -
+      value: 2
+  keyholder_start:
+    -
+      value: '2027-02-13T15:00'
+  keyholder_state:
+    -
+      value: waiting
+  keyholder_things:
+    -
+      entity: 49eedcd2-de94-5ca4-aeac-8d5166c5fe04

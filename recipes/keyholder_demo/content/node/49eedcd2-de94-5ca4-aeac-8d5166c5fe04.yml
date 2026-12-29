@@ -1,0 +1,105 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 49eedcd2-de94-5ca4-aeac-8d5166c5fe04
+  bundle: keyholder_thing
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Club hall'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  keyholder_ahead:
+    -
+      value: P6M
+  keyholder_approvers:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  keyholder_booked_by_parts:
+    -
+      value: false
+  keyholder_description:
+    -
+      value: 'The main hall, with a kitchen and stacking chairs for 80.'
+      format: plain_text
+  keyholder_max_length:
+    -
+      value: 6
+  keyholder_min_length:
+    -
+      value: 1
+  keyholder_needs_approval:
+    -
+      value: true
+  keyholder_open_hours:
+    -
+      day: 1
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 2
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 3
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 4
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 5
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 6
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+    -
+      day: 0
+      all_day: false
+      starthours: 800
+      endhours: 2200
+      comment: ''
+  keyholder_sleeps:
+    -
+      value: 80
+  keyholder_unit:
+    -
+      value: hour
