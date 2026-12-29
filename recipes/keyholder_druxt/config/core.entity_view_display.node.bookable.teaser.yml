@@ -6,9 +6,11 @@ dependencies:
     - field.field.node.bookable.field_ahead
     - field.field.node.bookable.field_approvers
     - field.field.node.bookable.field_arrival_days
+    - field.field.node.bookable.field_arrival_steps
     - field.field.node.bookable.field_beds
     - field.field.node.bookable.field_booked_by_parts
     - field.field.node.bookable.field_departure_days
+    - field.field.node.bookable.field_departure_steps
     - field.field.node.bookable.field_description
     - field.field.node.bookable.field_end_time
     - field.field.node.bookable.field_image
@@ -55,9 +57,11 @@ hidden:
   field_ahead: true
   field_approvers: true
   field_arrival_days: true
+  field_arrival_steps: true
   field_beds: true
   field_booked_by_parts: true
   field_departure_days: true
+  field_departure_steps: true
   field_end_time: true
   field_lead_days: true
   field_length_step: true

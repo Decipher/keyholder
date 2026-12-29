@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.booking.field_start
     - field.field.node.booking.field_state
     - field.field.node.booking.field_things
+    - field.field.node.booking.field_ticks
     - node.type.booking
   module:
     - path
@@ -116,5 +117,6 @@ hidden:
   field_asked_at: true
   field_decided_at: true
   field_decided_by: true
+  field_ticks: true
   promote: true
   sticky: true

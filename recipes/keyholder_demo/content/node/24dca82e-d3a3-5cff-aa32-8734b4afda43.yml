@@ -66,3 +66,20 @@ default:
   field_unit:
     -
       value: night
+  field_arrival_steps:
+    -
+      text: 'Turn on the hot water in the drying room'
+      important: false
+    -
+      text: 'Find your name on the kitchen shelf list'
+      important: false
+  field_departure_steps:
+    -
+      text: 'Strip your bed'
+      important: false
+    -
+      text: 'Empty your kitchen shelf'
+      important: false
+    -
+      text: 'Close the drying room door'
+      important: true

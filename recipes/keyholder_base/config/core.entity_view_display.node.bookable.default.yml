@@ -5,9 +5,11 @@ dependencies:
     - field.field.node.bookable.field_ahead
     - field.field.node.bookable.field_approvers
     - field.field.node.bookable.field_arrival_days
+    - field.field.node.bookable.field_arrival_steps
     - field.field.node.bookable.field_beds
     - field.field.node.bookable.field_booked_by_parts
     - field.field.node.bookable.field_departure_days
+    - field.field.node.bookable.field_departure_steps
     - field.field.node.bookable.field_description
     - field.field.node.bookable.field_end_time
     - field.field.node.bookable.field_lead_days
@@ -254,4 +256,6 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
-hidden: {  }
+hidden:
+  field_arrival_steps: true
+  field_departure_steps: true

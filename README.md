@@ -23,6 +23,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Take turns at a season, moving on one member each year, until it opens to everyone.
 - Show approvers how much of each past season a member had.
 - Close a thing for repairs, with a reason.
+- Give guests steps for arriving and leaving, such as turning off the gas. They tick each one off, and get a reminder if they leave an important one.
 - Show everybody when a thing is free, but never who booked it.
 - Show members' names only to approvers, and to the members who take turns with them. Members can see who approves.
 
@@ -75,6 +76,16 @@ Things, bookings, closures and seasons are ordinary resources. Times are local t
 To decide on a booking, change only `field_state`, to `confirmed`, `declined` or `cancelled`. Declining, or cancelling somebody else's booking, also needs `field_reason`.
 
 Approvers also get `member_history` on a booking: the member's share of each recent season at that place.
+
+A confirmed booking has `steps`, from 7 days before it starts to 7 days after it ends. Only its member, approvers and administrators can read them, so a step can hold a key code. Set `steps_days` in `keyholder.settings` to change the number of days.
+
+To tick steps off, send the `step` key of each one that is done:
+
+```json
+{"field_ticks": [{"step": "3f1c0a9be2d47c58"}]}
+```
+
+The reminder is sent when cron runs.
 
 A refused booking returns one error for each broken rule:
 

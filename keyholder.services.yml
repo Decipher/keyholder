@@ -12,6 +12,10 @@ services:
       - { name: needs_destruction }
   Drupal\keyholder\BookingMailer: '@keyholder.mailer'
 
+  keyholder.steps:
+    class: Drupal\keyholder\Steps
+  Drupal\keyholder\Steps: '@keyholder.steps'
+
   keyholder.error_subscriber:
     class: Drupal\keyholder\EventSubscriber\BookingErrorSubscriber
     tags:

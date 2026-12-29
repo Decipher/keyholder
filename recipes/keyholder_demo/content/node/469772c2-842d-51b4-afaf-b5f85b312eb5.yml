@@ -100,3 +100,20 @@ default:
   field_unit:
     -
       value: hour
+  field_arrival_steps:
+    -
+      text: 'Unlock the gate. The code is 2468.'
+      important: false
+    -
+      text: 'Check the net is up'
+      important: false
+  field_departure_steps:
+    -
+      text: 'Turn off the lights'
+      important: true
+    -
+      text: 'Lock the gate'
+      important: true
+    -
+      text: 'Take your rubbish with you'
+      important: false

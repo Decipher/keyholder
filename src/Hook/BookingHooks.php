@@ -10,6 +10,7 @@ use Drupal\keyholder\BookingStore;
 use Drupal\keyholder\Field\AvailabilityItemList;
 use Drupal\keyholder\Field\HistoryItemList;
 use Drupal\keyholder\Field\TimezoneItemList;
+use Drupal\keyholder\Steps;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
@@ -100,6 +101,7 @@ final class BookingHooks {
   public function __construct(
     private readonly BookingStore $store,
     private readonly BookingMailer $mailer,
+    private readonly Steps $steps,
     private readonly AccountInterface $currentUser,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
@@ -205,11 +207,12 @@ final class BookingHooks {
     if (!$this->store->lock($node)) {
       throw new EntityStorageException('Someone else is booking the same thing right now. Try again.');
     }
-    $outcome = $this->store->evaluate($node, $this->currentUser);
+    $outcome = $this->steps->evaluate($node, $this->currentUser) ?? $this->store->evaluate($node, $this->currentUser);
     if (!$outcome->ok()) {
       throw new EntityStorageException(implode(' ', array_map(fn (Violation $v): string => $v->text(), $outcome->violations)));
     }
     $this->store->apply($node, $outcome->booking);
+    $this->steps->stamp($node, $this->currentUser);
     $this->outcomes[$node] = $outcome;
   }
 
@@ -244,6 +247,7 @@ final class BookingHooks {
    */
   #[Hook('node_delete')]
   public function nodeDelete(NodeInterface $node): void {
+    $this->steps->forget($node);
     if (in_array($node->bundle(), ['booking', 'closure', 'bookable', 'season'], TRUE)) {
       $this->cacheTagsInvalidator->invalidateTags([BookingStore::CACHE_TAG]);
     }
@@ -376,6 +380,8 @@ final class BookingHooks {
   /**
    * Keeps the fields the rules set out of clients' hands.
    *
+   * Core keeps one answer from each module, so every field is judged here.
+   *
    * @param string $operation
    *   What is being done, such as 'edit'.
    * @param \Drupal\Core\Field\FieldDefinitionInterface $field_definition
@@ -391,6 +397,9 @@ final class BookingHooks {
     $bundle = $field_definition->getTargetBundle() ?? $items?->getEntity()->bundle();
     $name = $field_definition->getName();
     $node = $items?->getEntity();
+    if ($operation === 'view' && $node instanceof NodeInterface && in_array($name, Steps::PRIVATE_FIELDS, TRUE)) {
+      return $this->stepAccess($node, $account);
+    }
     if ($operation === 'view' && $node instanceof NodeInterface && in_array($name, self::PRIVATE_FIELDS, TRUE)) {
       return $this->viewAccess($name, $node, $account);
     }
@@ -428,7 +437,7 @@ final class BookingHooks {
   public function filterAccess(FieldDefinitionInterface $field_definition, AccountInterface $account): AccessResultInterface {
     $name = $field_definition->getName();
     [$private, $permission] = match ($field_definition->getTargetEntityTypeId()) {
-      'node' => [in_array($name, self::PRIVATE_FIELDS, TRUE), 'administer bookings'],
+      'node' => [in_array($name, [...self::PRIVATE_FIELDS, ...Steps::PRIVATE_FIELDS], TRUE), 'administer bookings'],
       'user' => [$name === 'name', 'access user profiles'],
       default => [FALSE, ''],
     };
@@ -458,6 +467,20 @@ final class BookingHooks {
   }
 
   /**
+   * Hides steps and ticks, which may hold a key code, from everyone else.
+   */
+  private function stepAccess(NodeInterface $node, AccountInterface $account): AccessResultInterface {
+    $allowed = $node->bundle() === 'booking' ? $this->steps->seesBooking($node, $account) : $this->steps->seesThing($node, $account);
+    // A guest gains and loses the steps as days pass.
+    return AccessResult::forbiddenIf(!$allowed)
+      ->cachePerPermissions()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheTags([BookingStore::CACHE_TAG, 'config:keyholder.settings'])
+      ->setCacheMaxAge($this->store->cacheFor());
+  }
+
+  /**
    * Writes the booking mails. They link to the booking and hold no secrets.
    */
   #[Hook('mail')]
@@ -474,11 +497,15 @@ final class BookingHooks {
       'declined' => "Not this time: $things",
       'cancelled' => "Cancelled: $things",
       'member_cancelled' => "A member cancelled: $things",
+      'steps_left' => "Steps left to do: $things",
     ];
     $message['subject'] = $subjects[$key] ?? "Booking: $things";
     $lines = [$things . ', ' . $when . '.'];
     if ($booking->reason) {
       $lines[] = $booking->reason;
+    }
+    if ($key === 'steps_left') {
+      $lines[] = 'Some important steps for leaving are not ticked off. If you did them, open your booking and tick them.';
     }
     if ($booking->id) {
       $lines[] = $this->entityTypeManager->getStorage('node')->load($booking->id)?->toUrl('canonical', ['absolute' => TRUE])->toString() ?? '';

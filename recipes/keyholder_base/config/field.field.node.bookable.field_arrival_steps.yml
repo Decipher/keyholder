@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_arrival_steps
+    - node.type.bookable
+  module:
+    - keyholder
+id: node.bookable.field_arrival_steps
+field_name: field_arrival_steps
+entity_type: node
+bundle: bookable
+label: 'Steps on arrival'
+description: 'What a guest does when they arrive, such as turning on the power. An empty list uses the steps of the thing this is part of.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: keyholder_step
