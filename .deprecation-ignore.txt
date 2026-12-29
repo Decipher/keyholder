@@ -30,3 +30,9 @@
 
 # Magic Code, which only the emailed code recipe installs.
 %Using @EntityType annotation for plugin with ID magic_code is deprecated%
+
+# Social API and Social Auth, which only the Facebook recipe installs. PHPStan
+# is what finds the login function in Keyholder's own code.
+%Using @EntityType annotation for plugin with ID social_auth is deprecated%
+%Not supporting attribute discovery in Drupal\\social_api\\Plugin\\NetworkManager is deprecated%
+%user_login_finalize\(\) is deprecated%

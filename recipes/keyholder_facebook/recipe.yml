@@ -1,0 +1,12 @@
+name: 'Keyholder Facebook'
+description: 'Lets members sign in with Facebook. New people wait for approval.'
+type: Site
+install:
+  - keyholder_facebook
+  - user
+config:
+  strict: false
+  actions:
+    user.settings:
+      simpleConfigUpdate:
+        register: visitors_admin_approval

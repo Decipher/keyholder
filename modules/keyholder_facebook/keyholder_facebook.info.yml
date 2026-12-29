@@ -1,0 +1,8 @@
+name: 'Keyholder Facebook'
+type: module
+description: 'Lets members sign in with Facebook, after they link it to their account.'
+package: Booking
+core_version_requirement: ^11.4
+dependencies:
+  - drupal:user
+  - social_auth_facebook:social_auth_facebook

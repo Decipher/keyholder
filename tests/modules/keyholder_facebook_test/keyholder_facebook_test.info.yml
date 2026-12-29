@@ -1,0 +1,7 @@
+name: 'Keyholder Facebook test'
+type: module
+description: 'Stands in for Facebook.'
+package: Testing
+core_version_requirement: ^11.4
+dependencies:
+  - keyholder:keyholder_facebook

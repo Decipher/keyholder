@@ -8,6 +8,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Sign in with an emailed code](#sign-in-with-an-emailed-code)
+- [Sign in with Facebook](#sign-in-with-facebook)
 - [Druxt](#druxt)
 - [JSON:API](#jsonapi)
 - [Contributing](#contributing)
@@ -26,7 +27,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Close a thing for repairs, with a reason.
 - Give guests steps for arriving and leaving, such as turning off the gas. They tick each one off, and get a reminder if they leave an important one.
 - Show everybody when a thing is free, but never who booked it.
-- Let members sign in with a code sent to their email address, if you want that.
+- Let members sign in with Facebook, or with a code sent to their email address, if you want that.
 - Show members' names only to approvers, and to the members who take turns with them. Members can see who approves.
 
 A frontend provides the calendar and booking form, through JSON:API. The base recipe sets up the content types and roles, and the Druxt recipe adds what a [Druxt](https://druxtjs.org) site needs.
@@ -71,6 +72,25 @@ The login page then links to `/user/login/code`. A code works once, for 30 minut
 Anybody who can read a member's email can sign in as them. So accounts with special permissions, such as administrators, still need their password.
 
 A decoupled site sends `{"mail": "wren@example.com"}` to `/user/login/code?_format=json`, then `{"name": "wren@example.com", "pass": "2CV-UGB"}` to `/user/login/code/check?_format=json`. The second answer is the same as from Drupal's own JSON login.
+
+## Sign in with Facebook
+
+Members can sign in with Facebook. This is optional, and passwords still work.
+
+```bash
+composer require drupal/social_auth_facebook
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_facebook
+```
+
+You need your own app from [Meta for Developers](https://developers.facebook.com/apps). Give it this redirect address: `https://example.com/user/login/facebook/callback`. Then add the app's ID, secret and Graph API version at `/admin/config/social-api/social-auth/facebook`. The login page links to Facebook once all three are set. To keep the secret out of exported configuration, put it in `settings.php`:
+
+```php
+$config['social_auth_facebook.settings']['client_secret'] = getenv('FACEBOOK_SECRET');
+```
+
+If the email address already has an account here, the member logs in once to link the two. New people wait for an administrator to approve them, and then need the Member role.
+
+A decoupled site starts at `/oauth/authorize/facebook`, with the same parameters as `/oauth/authorize`.
 
 ## Druxt
 
