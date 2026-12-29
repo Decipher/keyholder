@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.keyholder_approver
+id: keyholder_approver
+name: 'keyholder:approver'
+description: 'Use the site as an approver.'
+grant_types:
+  authorization_code:
+    status: true
+    description: ''
+  refresh_token:
+    status: true
+    description: ''
+umbrella: false
+parent: ''
+granularity_id: role
+granularity_configuration:
+  role: keyholder_approver

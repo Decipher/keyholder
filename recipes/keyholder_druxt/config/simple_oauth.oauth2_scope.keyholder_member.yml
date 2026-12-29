@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.keyholder_member
+id: keyholder_member
+name: 'keyholder:member'
+description: 'Use the site as a member.'
+grant_types:
+  authorization_code:
+    status: true
+    description: ''
+  refresh_token:
+    status: true
+    description: ''
+umbrella: false
+parent: ''
+granularity_id: role
+granularity_configuration:
+  role: keyholder_member

@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: keyholder_things
+label: Things
+type: 'canonical_entities:node'
+pattern: 'things/[node:title]'
+selection_criteria:
+  5e9c5f1a-5b0c-4d3f-9b0a-0d8a5b0b7f11:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      keyholder_thing: keyholder_thing
+selection_logic: and
+weight: 0
+relationships: {  }

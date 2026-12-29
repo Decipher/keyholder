@@ -25,6 +25,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 
 /**
  * Wires the booking rules into node saves, access and JSON:API.
@@ -333,6 +334,27 @@ final class BookingHooks {
       ->cachePerPermissions()
       ->cachePerUser()
       ->addCacheableDependency($node)
+      ->addCacheTags([BookingStore::CACHE_TAG]);
+  }
+
+  /**
+   * Keeps the names of members from people who have no need of them.
+   *
+   * Core lets anyone read any name, so JSON:API would list every member.
+   */
+  #[Hook('user_access')]
+  public function userAccess(UserInterface $user, string $operation, AccountInterface $account): AccessResultInterface {
+    if ($operation !== 'view label' || $user->isAnonymous()) {
+      return AccessResult::neutral();
+    }
+    $allowed = (string) $user->id() === (string) $account->id()
+      || $account->hasPermission('access user profiles')
+      || $account->hasPermission('administer users')
+      || $account->hasPermission('administer bookings')
+      || $this->store->seesName($user, $account);
+    return AccessResult::forbiddenIf(!$allowed)
+      ->cachePerPermissions()
+      ->cachePerUser()
       ->addCacheTags([BookingStore::CACHE_TAG]);
   }
 

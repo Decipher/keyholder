@@ -21,6 +21,7 @@ use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -148,6 +149,43 @@ final readonly class BookingStore {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Whether a signed-in person may see another person's name.
+   *
+   * Approvers see everyone, as anyone may ask them. Members see the approvers
+   * and the people they take turns with.
+   */
+  public function seesName(UserInterface $person, AccountInterface $account): bool {
+    if ($account->isAnonymous()) {
+      return FALSE;
+    }
+    return $this->mentions('keyholder_thing', 'keyholder_approvers', $account->id())
+      || $this->mentions('keyholder_thing', 'keyholder_approvers', $person->id())
+      || $this->mentions('keyholder_season', 'keyholder_rotation', $person->id(), $account->id());
+  }
+
+  /**
+   * Whether one node of a type names all of these people in a field.
+   */
+  private function mentions(string $type, string $field, int|string|null ...$people): bool {
+    if (!$this->hasField($field)) {
+      return FALSE;
+    }
+    $query = $this->entityTypeManager->getStorage('node')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', $type)
+      ->range(0, 1);
+    if ($type === 'keyholder_season') {
+      // Only a published season gives anybody a turn.
+      $query->condition('status', 1);
+    }
+    foreach ($people as $id) {
+      // Each person may be a different value of the field.
+      $query->condition($query->andConditionGroup()->condition($field, $id));
+    }
+    return (bool) $query->execute();
   }
 
   /**

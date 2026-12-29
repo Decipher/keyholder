@@ -1,0 +1,44 @@
+_meta:
+  version: '1.0'
+  entity_type: consumer
+  uuid: 7a0f6c1e-3f52-4c0a-9a53-2f6f3b1f7c01
+  bundle: consumer
+  default_langcode: en
+default:
+  client_id:
+    -
+      value: keyholder
+  label:
+    -
+      value: 'Keyholder Druxt site'
+  description:
+    -
+      value: 'The Druxt site members sign in to. Add its address as a redirect URI, ending in /callback.'
+  third_party:
+    -
+      value: false
+  is_default:
+    -
+      value: false
+  confidential:
+    -
+      value: false
+  pkce:
+    -
+      value: true
+  automatic_authorization:
+    -
+      value: true
+  grant_types:
+    -
+      value: authorization_code
+    -
+      value: refresh_token
+  authorization_code_scopes:
+    -
+      scope_id: keyholder_member
+    -
+      scope_id: keyholder_approver
+  redirect:
+    -
+      value: 'http://localhost:3000/callback'

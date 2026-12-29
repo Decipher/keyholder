@@ -1,0 +1,76 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.keyholder_thing.keyholder_ahead
+    - field.field.node.keyholder_thing.keyholder_approvers
+    - field.field.node.keyholder_thing.keyholder_arrival_days
+    - field.field.node.keyholder_thing.keyholder_beds
+    - field.field.node.keyholder_thing.keyholder_booked_by_parts
+    - field.field.node.keyholder_thing.keyholder_departure_days
+    - field.field.node.keyholder_thing.keyholder_description
+    - field.field.node.keyholder_thing.keyholder_end_time
+    - field.field.node.keyholder_thing.keyholder_image
+    - field.field.node.keyholder_thing.keyholder_lead_days
+    - field.field.node.keyholder_thing.keyholder_length_step
+    - field.field.node.keyholder_thing.keyholder_max_length
+    - field.field.node.keyholder_thing.keyholder_min_length
+    - field.field.node.keyholder_thing.keyholder_needs_approval
+    - field.field.node.keyholder_thing.keyholder_open_hours
+    - field.field.node.keyholder_thing.keyholder_part_of
+    - field.field.node.keyholder_thing.keyholder_quota_max
+    - field.field.node.keyholder_thing.keyholder_quota_period
+    - field.field.node.keyholder_thing.keyholder_quota_unit
+    - field.field.node.keyholder_thing.keyholder_self_approval
+    - field.field.node.keyholder_thing.keyholder_sleeps
+    - field.field.node.keyholder_thing.keyholder_start_time
+    - field.field.node.keyholder_thing.keyholder_unit
+    - node.type.keyholder_thing
+  module:
+    - text
+    - user
+id: node.keyholder_thing.teaser
+targetEntityType: node
+bundle: keyholder_thing
+mode: teaser
+content:
+  keyholder_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  keyholder_image:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: -1
+    region: content
+hidden:
+  keyholder_ahead: true
+  keyholder_approvers: true
+  keyholder_arrival_days: true
+  keyholder_beds: true
+  keyholder_booked_by_parts: true
+  keyholder_departure_days: true
+  keyholder_end_time: true
+  keyholder_lead_days: true
+  keyholder_length_step: true
+  keyholder_max_length: true
+  keyholder_min_length: true
+  keyholder_needs_approval: true
+  keyholder_open_hours: true
+  keyholder_part_of: true
+  keyholder_quota_max: true
+  keyholder_quota_period: true
+  keyholder_quota_unit: true
+  keyholder_self_approval: true
+  keyholder_sleeps: true
+  keyholder_start_time: true
+  keyholder_unit: true
+  links: true
