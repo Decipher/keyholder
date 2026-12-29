@@ -56,6 +56,7 @@ final class Rules {
       foreach ($things as $thing) {
         $limits[] = self::checkLength($request, $context, $thing, $unit);
         $limits[] = self::checkWhen($request, $context, $thing, $unit, $now);
+        $limits[] = self::checkQuota($request, $context, $thing, $unit);
       }
       $limits[] = self::checkPeople($request, $context, $things);
     }
@@ -300,7 +301,7 @@ final class Rules {
    */
   private static function needsApproval(Booking $booking, Context $context): bool {
     foreach ($booking->things as $id) {
-      if ($context->rule($context->things[$id], 'needsApproval')) {
+      if ($context->rule($context->things[$id], 'needsApproval', $booking->start)) {
         return TRUE;
       }
     }
@@ -357,11 +358,13 @@ final class Rules {
     if ($length === NULL) {
       return [new Violation('not_whole_hours', 'Book whole hours.')];
     }
-    $min = $context->rule($first, 'minLength');
-    $max = $context->rule($first, 'maxLength');
+    $min = $context->rule($first, 'minLength', $request->start);
+    $max = $context->rule($first, 'maxLength', $request->start);
+    $step = max(1, (int) $context->rule($first, 'lengthStep', $request->start));
     $params = [
       '@min' => $min,
       '@max' => $max,
+      '@step' => $step,
       '@unit' => $unit,
       '@units' => self::units($unit, 2),
       '@length' => $length,
@@ -372,13 +375,17 @@ final class Rules {
     if ($length > $max) {
       return [new Violation('too_long', 'The longest booking is @max @units.', $params)];
     }
+    if ($length % $step !== 0) {
+      return [new Violation('length_step', 'Book in blocks of @step @units.', $params)];
+    }
     return [];
   }
 
   /**
    * Checks when a request starts.
    *
-   * Not past, not too soon or too far ahead, and inside opening hours.
+   * Not past, not too soon or too far ahead, and inside opening hours. A stay
+   * or hire also starts and ends on the right days of the week.
    */
   private static function checkWhen(Booking $request, Context $context, Thing $first, string $unit, string $now): array {
     $violations = [];
@@ -389,10 +396,11 @@ final class Rules {
     if ($starts <= $now) {
       $violations[] = new Violation('past', 'That time has already started.');
     }
-    elseif ($start_date < Time::addDays($today, (int) $context->rule($first, 'leadDays'))) {
-      $violations[] = new Violation('too_soon', 'Book at least @days days ahead.', ['@days' => $context->rule($first, 'leadDays')]);
+    elseif ($start_date < Time::addDays($today, (int) $context->rule($first, 'leadDays', $request->start))) {
+      $days = $context->rule($first, 'leadDays', $request->start);
+      $violations[] = new Violation('too_soon', 'Book at least @days days ahead.', ['@days' => $days]);
     }
-    $last = Time::addPeriod($today, $context->rule($first, 'ahead'));
+    $last = Time::addPeriod($today, $context->rule($first, 'ahead', $request->start));
     if ($start_date > $last) {
       $violations[] = new Violation('too_far_ahead', 'You can book up to @date.', ['@date' => $last]);
     }
@@ -402,7 +410,7 @@ final class Rules {
         $violations[] = new Violation('crosses_days', 'A booking by the hour starts and ends on the same day.');
         return $violations;
       }
-      $open = ($context->rule($first, 'openHours') ?? [])[Time::weekday($request->start)] ?? NULL;
+      $open = ($context->rule($first, 'openHours', $request->start) ?? [])[Time::weekday($request->start)] ?? NULL;
       // A day has one opening, [open, close], or several, such as around lunch.
       $ranges = $open === NULL ? [] : (is_array($open[0]) ? $open : [$open]);
       $fits = array_filter($ranges, fn (array $r): bool => Time::clock($request->start) >= $r[0] && Time::clock($request->end) <= $r[1]);
@@ -418,8 +426,108 @@ final class Rules {
           '@close' => end($ranges)[1],
         ]);
       }
+      return $violations;
+    }
+
+    $starts_on = $context->rule($first, 'arrivalDays', $request->start);
+    if ($starts_on !== NULL && !in_array(Time::weekday($request->start), $starts_on, TRUE)) {
+      $violations[] = new Violation('arrival_day', '@thing cannot start on that day of the week.', [
+        '@thing' => $first->label,
+        '@days' => implode(',', $starts_on),
+      ]);
+    }
+    // A stay ends on the day they leave. A hire by the day ends after its last
+    // day, so its last day is the one before the end.
+    $last_day = $unit === 'night' ? $request->end : Time::addDays($request->end, -1);
+    $ends_on = $context->rule($first, 'departureDays', $request->start);
+    if ($ends_on !== NULL && !in_array(Time::weekday($last_day), $ends_on, TRUE)) {
+      $violations[] = new Violation('departure_day', '@thing cannot end on that day of the week.', [
+        '@thing' => $first->label,
+        '@days' => implode(',', $ends_on),
+      ]);
     }
     return $violations;
+  }
+
+  /**
+   * Checks a member's limit for a place in a period.
+   *
+   * Counts their live bookings of the same family that start in the same
+   * period, with this one. Waiting requests count unless the club says not. A
+   * limit for each season is for the year when no season applies.
+   */
+  private static function checkQuota(Booking $request, Context $context, Thing $first, string $unit): array {
+    $max = $context->rule($first, 'quotaMax', $request->start);
+    if ($max === NULL) {
+      return [];
+    }
+    $counts_units = $context->rule($first, 'quotaUnit', $request->start) !== 'bookings';
+    $period = $context->rule($first, 'quotaPeriod', $request->start);
+    $season = $period === 'season' ? $context->season($first, $request->start) : NULL;
+    if ($period === 'season' && !$season instanceof Season) {
+      $period = 'year';
+    }
+    $size = fn (Booking $b): int => $counts_units ? (int) Time::length($b->start, $b->end, $unit) : 1;
+    $used = 0;
+    foreach (self::membersOthers($request, $context, $context->root($first)) as $other) {
+      if (self::samePeriod($request->start, $other->start, $period, $season)) {
+        $used += $size($other);
+      }
+    }
+    if ($used + $size($request) <= $max) {
+      return [];
+    }
+    return [
+      new Violation('quota', 'Up to @max @units each @period. You already have @used.', [
+        '@max' => $max,
+        '@units' => $counts_units ? self::units($unit, 2) : 'bookings',
+        '@unit' => $counts_units ? $unit : 'booking',
+        '@period' => $season instanceof Season ? $season->label : $period,
+        '@used' => $used,
+      ]),
+    ];
+  }
+
+  /**
+   * Lists the member's other bookings that count towards their limit.
+   *
+   * @param Booking $request
+   *   The request.
+   * @param Context $context
+   *   The things, bookings and closures it may touch.
+   * @param string $root
+   *   The thing at the top of the family the limit is for.
+   *
+   * @return Booking[]
+   *   Their live bookings of that family.
+   */
+  private static function membersOthers(Booking $request, Context $context, string $root): array {
+    $in_family = fn (string $id): bool => isset($context->things[$id]) && $context->root($context->things[$id]) === $root;
+    return array_filter(
+      $context->bookings,
+      fn (Booking $other): bool => $other->member === $request->member
+        && ($other->id === NULL || $other->id !== $request->id)
+        && $other->isLive()
+        && ($other->state !== Booking::WAITING || $context->settings->quotaCountsWaiting)
+        && array_filter($other->things, $in_family) !== [],
+    );
+  }
+
+  /**
+   * Whether two bookings start in the same week, month, year or season.
+   */
+  private static function samePeriod(string $a, string $b, string $period, ?Season $season): bool {
+    if ($season instanceof Season) {
+      return $season->covers(Time::date($b)) && $season->startOf($a) === $season->startOf($b);
+    }
+    $format = match ($period) {
+      'month' => 'Y-m',
+      // The ISO year, so a week over new year stays in one piece.
+      'week' => 'o-W',
+      default => 'Y',
+    };
+    $name = fn (string $start): string => (new \DateTimeImmutable(Time::date($start)))->format($format);
+    return $name($a) === $name($b);
   }
 
   /**

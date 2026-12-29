@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_lead_days
+    - node.type.season
+id: node.season.field_lead_days
+field_name: field_lead_days
+entity_type: node
+bundle: season
+label: 'Days notice'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

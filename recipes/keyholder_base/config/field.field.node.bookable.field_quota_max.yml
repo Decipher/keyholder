@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quota_max
+    - node.type.bookable
+id: node.bookable.field_quota_max
+field_name: field_quota_max
+entity_type: node
+bundle: bookable
+label: 'Most per member'
+description: 'The most one member may book. Empty means no limit.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 1
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

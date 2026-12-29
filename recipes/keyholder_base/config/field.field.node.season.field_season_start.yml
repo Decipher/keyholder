@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_season_start
+    - node.type.season
+id: node.season.field_season_start
+field_name: field_season_start
+entity_type: node
+bundle: season
+label: From
+description: 'The first day each year, MM-DD.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

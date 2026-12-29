@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_arrival_days
+    - node.type.season
+  module:
+    - options
+id: node.season.field_arrival_days
+field_name: field_arrival_days
+entity_type: node
+bundle: season
+label: 'Start days'
+description: 'The days a stay or hire may start on.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_integer

@@ -1,5 +1,6 @@
 waiting_holds_dates: false
 on_accept: decline_clashes
 closure_reason_public: true
+quota_counts_waiting: true
 timezone: ''
 frozen_now: ''

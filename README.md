@@ -16,6 +16,9 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Book by the hour, day or night, with opening hours, capacity, notice, and shortest and longest bookings.
 - Group things together, such as the rooms of a lodge. Each room uses the lodge's rules unless it has its own. Groups are one level deep.
 - Confirm bookings at once, or send them to an approver. Accepting one declines the requests it clashes with.
+- Limit how much each member books in a week, month, year or season.
+- Choose the days a stay starts and ends, or book in blocks such as whole weeks.
+- Add seasons, such as school holidays, with their own rules each year.
 - Close a thing for repairs, with a reason.
 - Show everybody when a thing is free, but never who booked it.
 
@@ -35,11 +38,11 @@ Then apply the base recipe from the web root:
 php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_base
 ```
 
-It adds the thing, booking and closure content types, adds the Member and Approver roles, and lets JSON:API accept changes. It adds no content or accounts.
+It adds the thing, booking, closure and season content types, adds the Member and Approver roles, and lets JSON:API accept changes. It adds no content or accounts.
 
 ## JSON:API
 
-Things, bookings and closures are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.
+Things, bookings, closures and seasons are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.
 
 To decide on a booking, change only `field_state`, to `confirmed`, `declined` or `cancelled`. Declining, or cancelling somebody else's booking, also needs `field_reason`.
 

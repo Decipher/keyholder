@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quota_period
+    - node.type.bookable
+  module:
+    - options
+id: node.bookable.field_quota_period
+field_name: field_quota_period
+entity_type: node
+bundle: bookable
+label: Each
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

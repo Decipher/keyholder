@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_arrival_days
+    - node.type.bookable
+  module:
+    - options
+id: node.bookable.field_arrival_days
+field_name: field_arrival_days
+entity_type: node
+bundle: bookable
+label: 'Start days'
+description: 'The days a stay or hire may start on. Empty allows any.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_integer

@@ -55,6 +55,16 @@ final class BaseRecipeTest extends BrowserTestBase {
     $this->assertTrue($room->get('field_needs_approval')->isEmpty());
     $this->assertTrue($room->get('field_self_approval')->isEmpty());
 
+    $season = $this->add('season', [
+      'title[0][value]' => 'Easter',
+      'field_things[0][target_id]' => 'Lodge (' . $lodge->id() . ')',
+      'field_season_start[0][value]' => '03-01',
+      'field_season_end[0][value]' => '05-01',
+      'field_arrival_days[5]' => TRUE,
+      'field_departure_days[7]' => TRUE,
+    ]);
+    $this->assertTrue($season->get('field_needs_approval')->isEmpty());
+
     $this->drupalLogin($imogen);
     $this->drupalGet('node/add/booking');
     foreach (['field_asked_at[0][value]', 'field_decided_at[0][value]', 'field_decided_by[0][target_id]'] as $field) {
@@ -69,6 +79,9 @@ final class BaseRecipeTest extends BrowserTestBase {
     ];
     $this->submitForm($request, 'Save');
     $this->assertSession()->pageTextContains('Up to 2 people.');
+    // 6 March 2027 is a Saturday.
+    $this->submitForm(['field_start[0][value]' => '2027-03-06', 'field_people[0][value]' => 2], 'Save');
+    $this->assertSession()->pageTextContains('Wombat cannot start on that day of the week.');
     $booking = $this->add('booking', ['field_people[0][value]' => 2] + $request);
     // The room follows the lodge, so its request waits for the approver,
     // whatever state the member picks.

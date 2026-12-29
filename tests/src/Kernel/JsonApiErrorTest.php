@@ -71,4 +71,22 @@ final class JsonApiErrorTest extends KeyholderKernelTestBase {
     $this->assertStringNotContainsString('imogen', (string) json_encode($document));
   }
 
+  /**
+   * A refusal for a member's limit says what it is and what they have used.
+   */
+  public function testLimit(): void {
+    $this->court->set('field_quota_max', 1)->set('field_quota_unit', 'bookings')->set('field_quota_period', 'week')->save();
+    [$status] = $this->ask('2027-02-10T10:00', '2027-02-10T11:00', $this->member);
+    $this->assertSame(201, $status);
+
+    [$status, $document] = $this->ask('2027-02-11T10:00', '2027-02-11T11:00', $this->member);
+    $this->assertSame(422, $status);
+    $this->assertSame(['quota'], array_column($document['errors'], 'code'));
+    $expected = ['max' => 1, 'units' => 'bookings', 'unit' => 'booking', 'period' => 'week', 'used' => 1];
+    $this->assertEquals($expected, $document['errors'][0]['meta']);
+
+    [$status] = $this->ask('2027-02-11T10:00', '2027-02-11T11:00', $this->other);
+    $this->assertSame(201, $status);
+  }
+
 }
