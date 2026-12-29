@@ -20,3 +20,6 @@ keyholder.settings:
     frozen_now:
       type: string
       label: 'Pin the clock to this club-local moment, YYYY-MM-DDTHH:MM, for a demo. Empty uses the real clock.'
+    steps_days:
+      type: integer
+      label: 'Days before and after a booking that its guest sees the steps'

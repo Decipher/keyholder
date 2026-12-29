@@ -133,6 +133,29 @@ final readonly class BookingStore {
   }
 
   /**
+   * Whether an account approves a thing.
+   */
+  public function approves(NodeInterface $thing, AccountInterface $account): bool {
+    $context = $this->context([(string) $thing->id()]);
+    $known = $context->things[(string) $thing->id()] ?? NULL;
+    return $known !== NULL && $account->isAuthenticated() && in_array((string) $account->id(), array_map(strval(...), $context->approvers($known)), TRUE);
+  }
+
+  /**
+   * The moment the guests of a booking leave, "YYYY-MM-DDTHH:MM".
+   */
+  public function endMoment(Booking $booking): string {
+    $context = $this->context($booking->things);
+    $thing = $context->things[$booking->things[0] ?? ''] ?? NULL;
+    if ($thing === NULL) {
+      return $booking->end;
+    }
+    $unit = $context->rule($thing, 'unit');
+    // A day booking ends at midnight, after its last day.
+    return Time::startMoment($booking->end, $unit, $unit === 'night' ? $context->rule($thing, 'endTime') : '00:00');
+  }
+
+  /**
    * Whether an account takes turns at a season, or approves its things.
    */
   public function sharesTurns(NodeInterface $season, AccountInterface $account): bool {

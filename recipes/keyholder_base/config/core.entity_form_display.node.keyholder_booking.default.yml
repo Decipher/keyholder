@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.keyholder_booking.keyholder_start
     - field.field.node.keyholder_booking.keyholder_state
     - field.field.node.keyholder_booking.keyholder_things
+    - field.field.node.keyholder_booking.keyholder_ticks
     - node.type.keyholder_booking
   module:
     - path
@@ -116,5 +117,6 @@ hidden:
   keyholder_asked_at: true
   keyholder_decided_at: true
   keyholder_decided_by: true
+  keyholder_ticks: true
   promote: true
   sticky: true

@@ -24,6 +24,7 @@ final class JsonApiTest extends JsonApiTestBase {
     $this->checkMember();
     $this->checkApprover();
     $this->checkFilters();
+    $this->checkSteps();
   }
 
   /**
@@ -148,6 +149,10 @@ final class JsonApiTest extends JsonApiTestBase {
       ['node/keyholder_season', ['filter' => ['keyholder_rotation.id' => $this->user('rosa')->uuid()]]],
       ['node/keyholder_thing', ['filter' => ['keyholder_approvers.name' => 'petra']]],
       ['user/user', ['filter' => ['name' => 'petra']]],
+      [
+        'node/keyholder_thing',
+        ['filter' => ['keyholder_arrival_steps.text' => ['operator' => 'CONTAINS', 'value' => '24']]],
+      ],
     ];
     foreach ($private as [$path, $query]) {
       foreach ([NULL, 'imogen'] as $name) {
@@ -160,6 +165,45 @@ final class JsonApiTest extends JsonApiTestBase {
     [$status, $document] = $this->call('GET', 'node/keyholder_thing', query: ['filter' => ['keyholder_unit' => 'hour']]);
     $this->assertSame(200, $status);
     $this->assertNotEmpty($document['data']);
+  }
+
+  /**
+   * A guest reads and ticks the steps, and nobody else can find the code.
+   */
+  private function checkSteps(): void {
+    $court = 'node/keyholder_thing/' . $this->node('keyholder_thing', 'Tennis court')->uuid();
+    foreach ([NULL, 'rosa', 'imogen'] as $name) {
+      [, $document] = $this->call('GET', $court, $name);
+      $this->assertStringNotContainsString('2468', Json::encode($document));
+    }
+    $mine = $this->bookingOf('imogen');
+    [, $document] = $this->call('GET', 'node/keyholder_booking/' . $mine, 'imogen');
+    $steps = $document['data']['attributes']['steps'];
+    $this->assertCount(5, $steps);
+    $this->assertSame('arrival', $steps[0]['stage']);
+    $this->assertSame('Unlock the gate. The code is 2468.', $steps[0]['text']);
+    $this->assertFalse($steps[0]['important']);
+    $this->assertSame([], $document['data']['attributes']['keyholder_ticks']);
+
+    // Only the key counts. Who and when come from the site.
+    $forged = [
+      'step' => $steps[0]['step'],
+      'text' => 'x',
+      'by' => 'somebody else',
+      'at' => '2020-01-01T00:00',
+    ];
+    [$status, $document] = $this->patch($mine, 'imogen', ['keyholder_ticks' => [$forged]]);
+    $this->assertSame(200, $status);
+    $this->assertSame([
+      [
+        'step' => $steps[0]['step'],
+        'text' => $steps[0]['text'],
+        'by' => $this->user('imogen')->uuid(),
+        'at' => '2027-02-09T09:40',
+      ],
+    ], $document['data']['attributes']['keyholder_ticks']);
+    [$status] = $this->patch($mine, 'rosa', ['keyholder_ticks' => []]);
+    $this->assertSame(403, $status);
   }
 
   /**

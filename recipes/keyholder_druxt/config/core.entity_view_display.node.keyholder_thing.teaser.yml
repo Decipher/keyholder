@@ -6,9 +6,11 @@ dependencies:
     - field.field.node.keyholder_thing.keyholder_ahead
     - field.field.node.keyholder_thing.keyholder_approvers
     - field.field.node.keyholder_thing.keyholder_arrival_days
+    - field.field.node.keyholder_thing.keyholder_arrival_steps
     - field.field.node.keyholder_thing.keyholder_beds
     - field.field.node.keyholder_thing.keyholder_booked_by_parts
     - field.field.node.keyholder_thing.keyholder_departure_days
+    - field.field.node.keyholder_thing.keyholder_departure_steps
     - field.field.node.keyholder_thing.keyholder_description
     - field.field.node.keyholder_thing.keyholder_end_time
     - field.field.node.keyholder_thing.keyholder_image
@@ -55,9 +57,11 @@ hidden:
   keyholder_ahead: true
   keyholder_approvers: true
   keyholder_arrival_days: true
+  keyholder_arrival_steps: true
   keyholder_beds: true
   keyholder_booked_by_parts: true
   keyholder_departure_days: true
+  keyholder_departure_steps: true
   keyholder_end_time: true
   keyholder_lead_days: true
   keyholder_length_step: true

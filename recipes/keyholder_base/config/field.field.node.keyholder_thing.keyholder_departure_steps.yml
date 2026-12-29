@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_departure_steps
+    - node.type.keyholder_thing
+  module:
+    - keyholder
+id: node.keyholder_thing.keyholder_departure_steps
+field_name: keyholder_departure_steps
+entity_type: node
+bundle: keyholder_thing
+label: 'Steps before leaving'
+description: 'What a guest does before they leave. If an important step is left, they get a reminder.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: keyholder_step

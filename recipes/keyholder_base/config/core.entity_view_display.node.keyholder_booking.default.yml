@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.keyholder_booking.keyholder_start
     - field.field.node.keyholder_booking.keyholder_state
     - field.field.node.keyholder_booking.keyholder_things
+    - field.field.node.keyholder_booking.keyholder_ticks
     - node.type.keyholder_booking
   module:
     - options
@@ -108,4 +109,5 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
-hidden: {  }
+hidden:
+  keyholder_ticks: true

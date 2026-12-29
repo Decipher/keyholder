@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\keyholder\Plugin\Validation\Constraint;
 
 use Drupal\keyholder\BookingStore;
+use Drupal\keyholder\Steps;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\NodeInterface;
@@ -22,6 +23,7 @@ final class KeyholderConstraintValidator extends ConstraintValidator implements 
 
   public function __construct(
     private readonly BookingStore $store,
+    private readonly Steps $steps,
     private readonly AccountInterface $currentUser,
   ) {}
 
@@ -29,7 +31,7 @@ final class KeyholderConstraintValidator extends ConstraintValidator implements 
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('keyholder.store'), $container->get('current_user'));
+    return new self($container->get('keyholder.store'), $container->get('keyholder.steps'), $container->get('current_user'));
   }
 
   /**
@@ -57,7 +59,8 @@ final class KeyholderConstraintValidator extends ConstraintValidator implements 
       $this->context->buildViolation($constraint->busy)->setCode('busy')->addViolation();
       return;
     }
-    foreach ($this->store->evaluate($entity, $this->currentUser)->violations as $violation) {
+    $outcome = $this->steps->evaluate($entity, $this->currentUser) ?? $this->store->evaluate($entity, $this->currentUser);
+    foreach ($outcome->violations as $violation) {
       $this->context->buildViolation($violation->message, $violation->params)
         ->setCode($violation->code)
         ->addViolation();

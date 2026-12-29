@@ -5,9 +5,11 @@ dependencies:
     - field.field.node.keyholder_thing.keyholder_ahead
     - field.field.node.keyholder_thing.keyholder_approvers
     - field.field.node.keyholder_thing.keyholder_arrival_days
+    - field.field.node.keyholder_thing.keyholder_arrival_steps
     - field.field.node.keyholder_thing.keyholder_beds
     - field.field.node.keyholder_thing.keyholder_booked_by_parts
     - field.field.node.keyholder_thing.keyholder_departure_days
+    - field.field.node.keyholder_thing.keyholder_departure_steps
     - field.field.node.keyholder_thing.keyholder_description
     - field.field.node.keyholder_thing.keyholder_end_time
     - field.field.node.keyholder_thing.keyholder_lead_days
@@ -26,6 +28,7 @@ dependencies:
     - field.field.node.keyholder_thing.keyholder_unit
     - node.type.keyholder_thing
   module:
+    - keyholder
     - office_hours
     - options
     - path
@@ -65,6 +68,12 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  keyholder_arrival_steps:
+    type: keyholder_step
+    weight: 22
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   keyholder_beds:
     type: string_textfield
     weight: 3
@@ -83,6 +92,12 @@ content:
   keyholder_departure_days:
     type: options_buttons
     weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  keyholder_departure_steps:
+    type: keyholder_step
+    weight: 23
     region: content
     settings: {  }
     third_party_settings: {  }

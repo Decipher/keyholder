@@ -103,3 +103,20 @@ default:
   keyholder_unit:
     -
       value: hour
+  keyholder_arrival_steps:
+    -
+      text: 'Collect the key from the key safe. The code is 1357.'
+      important: false
+    -
+      text: 'Turn on the lights at the board by the door'
+      important: false
+  keyholder_departure_steps:
+    -
+      text: 'Turn off the heaters'
+      important: true
+    -
+      text: 'Stack the chairs'
+      important: false
+    -
+      text: 'Lock both doors and put the key back'
+      important: true

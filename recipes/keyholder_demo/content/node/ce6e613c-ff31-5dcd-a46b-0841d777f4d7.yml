@@ -79,3 +79,20 @@ default:
   keyholder_unit:
     -
       value: night
+  keyholder_arrival_steps:
+    -
+      text: 'Turn on the gas at the bottle behind the cabin'
+      important: false
+    -
+      text: 'Turn on the water pump'
+      important: false
+  keyholder_departure_steps:
+    -
+      text: 'Turn off the gas'
+      important: true
+    -
+      text: 'Turn off the water pump'
+      important: true
+    -
+      text: 'Empty the fridge and leave its door open'
+      important: false
