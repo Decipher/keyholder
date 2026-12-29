@@ -1,0 +1,9 @@
+services:
+  _defaults:
+    autowire: true
+
+  keyholder_email_code.sign_in:
+    class: Drupal\keyholder_email_code\CodeSignIn
+    tags:
+      - { name: needs_destruction }
+  Drupal\keyholder_email_code\CodeSignIn: '@keyholder_email_code.sign_in'

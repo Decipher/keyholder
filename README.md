@@ -7,6 +7,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Sign in with an emailed code](#sign-in-with-an-emailed-code)
 - [Druxt](#druxt)
 - [JSON:API](#jsonapi)
 - [Contributing](#contributing)
@@ -25,6 +26,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Close a thing for repairs, with a reason.
 - Give guests steps for arriving and leaving, such as turning off the gas. They tick each one off, and get a reminder if they leave an important one.
 - Show everybody when a thing is free, but never who booked it.
+- Let members sign in with a code sent to their email address, if you want that.
 - Show members' names only to approvers, and to the members who take turns with them. Members can see who approves.
 
 A frontend provides the calendar and booking form, through JSON:API. The base recipe sets up the content types and roles, and the Druxt recipe adds what a [Druxt](https://druxtjs.org) site needs.
@@ -54,6 +56,21 @@ php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_demo
 It adds the made-up Quillbrook Community Club. Sign in as `imogen`, a member, or `petra`, an approver. The password is `quillbrook`.
 
 **Never apply the demo to a real site.** Every account has that password, and the clock stays at 9 February 2027.
+
+## Sign in with an emailed code
+
+Members can sign in with a short code from an email instead of a password. This is optional, and passwords still work.
+
+```bash
+composer require drupal/magic_code drupal/verification:^2.0@RC
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_email_code
+```
+
+The login page then links to `/user/login/code`. A code works once, for 30 minutes. The page never says whether an email address has an account.
+
+Anybody who can read a member's email can sign in as them. So accounts with special permissions, such as administrators, still need their password.
+
+A decoupled site sends `{"mail": "wren@example.com"}` to `/user/login/code?_format=json`, then `{"name": "wren@example.com", "pass": "2CV-UGB"}` to `/user/login/code/check?_format=json`. The second answer is the same as from Drupal's own JSON login.
 
 ## Druxt
 

@@ -22,13 +22,16 @@
     "require-dev": {
         "drupal/druxt": "^1.3.1",
         "drupal/logout_token": "^2.0.1",
+        "drupal/magic_code": "^2.1",
         "drupal/pathauto": "^1.13",
         "drupal/simple_oauth": "^6.1",
-        "drupal/simple_oauth_revoke": "^3.0"
+        "drupal/simple_oauth_revoke": "^3.0",
+        "drupal/verification": "^2.0@RC"
     },
     "suggest": {
         "drupal/druxt": "For the Keyholder Druxt recipe.",
         "drupal/logout_token": "Lets a Druxt site end the Drupal session on sign-out, for the Keyholder Druxt recipe.",
+        "drupal/magic_code": "Makes the codes, for the Keyholder emailed code recipe.",
         "drupal/pathauto": "Gives every thing an address, for the Keyholder Druxt recipe.",
         "drupal/simple_oauth": "Signs members in to a Druxt site, for the Keyholder Druxt recipe.",
         "drupal/simple_oauth_revoke": "Lets a Druxt site cancel its tokens on sign-out, for the Keyholder Druxt recipe."
