@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_quota_period
+    - node.type.keyholder_thing
+  module:
+    - options
+id: node.keyholder_thing.keyholder_quota_period
+field_name: keyholder_quota_period
+entity_type: node
+bundle: keyholder_thing
+label: Each
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

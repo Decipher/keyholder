@@ -55,6 +55,16 @@ final class BaseRecipeTest extends BrowserTestBase {
     $this->assertTrue($room->get('keyholder_needs_approval')->isEmpty());
     $this->assertTrue($room->get('keyholder_self_approval')->isEmpty());
 
+    $season = $this->add('keyholder_season', [
+      'title[0][value]' => 'Easter',
+      'keyholder_things[0][target_id]' => 'Lodge (' . $lodge->id() . ')',
+      'keyholder_season_start[0][value]' => '03-01',
+      'keyholder_season_end[0][value]' => '05-01',
+      'keyholder_arrival_days[5]' => TRUE,
+      'keyholder_departure_days[7]' => TRUE,
+    ]);
+    $this->assertTrue($season->get('keyholder_needs_approval')->isEmpty());
+
     $this->drupalLogin($imogen);
     $this->drupalGet('node/add/keyholder_booking');
     foreach (['keyholder_asked_at[0][value]', 'keyholder_decided_at[0][value]', 'keyholder_decided_by[0][target_id]'] as $field) {
@@ -69,6 +79,9 @@ final class BaseRecipeTest extends BrowserTestBase {
     ];
     $this->submitForm($request, 'Save');
     $this->assertSession()->pageTextContains('Up to 2 people.');
+    // 6 March 2027 is a Saturday.
+    $this->submitForm(['keyholder_start[0][value]' => '2027-03-06', 'keyholder_people[0][value]' => 2], 'Save');
+    $this->assertSession()->pageTextContains('Wombat cannot start on that day of the week.');
     $booking = $this->add('keyholder_booking', ['keyholder_people[0][value]' => 2] + $request);
     // The room follows the lodge, so its request waits for the approver,
     // whatever state the member picks.

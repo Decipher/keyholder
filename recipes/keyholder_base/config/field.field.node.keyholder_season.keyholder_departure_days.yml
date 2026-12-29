@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_departure_days
+    - node.type.keyholder_season
+  module:
+    - options
+id: node.keyholder_season.keyholder_departure_days
+field_name: keyholder_departure_days
+entity_type: node
+bundle: keyholder_season
+label: 'End days'
+description: "The days a stay may end on, or a hire's last day."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_integer

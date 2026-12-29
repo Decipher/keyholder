@@ -1,0 +1,23 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_things
+    - node.type.keyholder_thing
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_things
+field_name: keyholder_things
+entity_type: node
+bundle: keyholder_season
+label: Things
+description: "A place's parts are included."
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      keyholder_thing: keyholder_thing
+field_type: entity_reference

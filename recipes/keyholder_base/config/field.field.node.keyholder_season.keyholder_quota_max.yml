@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_quota_max
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_quota_max
+field_name: keyholder_quota_max
+entity_type: node
+bundle: keyholder_season
+label: 'Most per member'
+description: 'The most one member may book.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

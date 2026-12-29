@@ -4,16 +4,22 @@ dependencies:
   config:
     - field.field.node.keyholder_thing.keyholder_ahead
     - field.field.node.keyholder_thing.keyholder_approvers
+    - field.field.node.keyholder_thing.keyholder_arrival_days
     - field.field.node.keyholder_thing.keyholder_beds
     - field.field.node.keyholder_thing.keyholder_booked_by_parts
+    - field.field.node.keyholder_thing.keyholder_departure_days
     - field.field.node.keyholder_thing.keyholder_description
     - field.field.node.keyholder_thing.keyholder_end_time
     - field.field.node.keyholder_thing.keyholder_lead_days
+    - field.field.node.keyholder_thing.keyholder_length_step
     - field.field.node.keyholder_thing.keyholder_max_length
     - field.field.node.keyholder_thing.keyholder_min_length
     - field.field.node.keyholder_thing.keyholder_needs_approval
     - field.field.node.keyholder_thing.keyholder_open_hours
     - field.field.node.keyholder_thing.keyholder_part_of
+    - field.field.node.keyholder_thing.keyholder_quota_max
+    - field.field.node.keyholder_thing.keyholder_quota_period
+    - field.field.node.keyholder_thing.keyholder_quota_unit
     - field.field.node.keyholder_thing.keyholder_self_approval
     - field.field.node.keyholder_thing.keyholder_sleeps
     - field.field.node.keyholder_thing.keyholder_start_time
@@ -37,7 +43,7 @@ content:
     third_party_settings: {  }
   keyholder_ahead:
     type: string_textfield
-    weight: 12
+    weight: 15
     region: content
     settings:
       size: 60
@@ -45,13 +51,19 @@ content:
     third_party_settings: {  }
   keyholder_approvers:
     type: entity_reference_autocomplete
-    weight: 14
+    weight: 20
     region: content
     settings:
       match_operator: CONTAINS
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  keyholder_arrival_days:
+    type: options_buttons
+    weight: 9
+    region: content
+    settings: {  }
     third_party_settings: {  }
   keyholder_beds:
     type: string_textfield
@@ -67,6 +79,12 @@ content:
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  keyholder_departure_days:
+    type: options_buttons
+    weight: 10
+    region: content
+    settings: {  }
     third_party_settings: {  }
   keyholder_description:
     type: text_textarea
@@ -86,28 +104,35 @@ content:
     third_party_settings: {  }
   keyholder_lead_days:
     type: number
-    weight: 11
+    weight: 14
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_length_step:
+    type: number
+    weight: 13
     region: content
     settings:
       placeholder: ''
     third_party_settings: {  }
   keyholder_max_length:
     type: number
-    weight: 10
+    weight: 12
     region: content
     settings:
       placeholder: ''
     third_party_settings: {  }
   keyholder_min_length:
     type: number
-    weight: 9
+    weight: 11
     region: content
     settings:
       placeholder: ''
     third_party_settings: {  }
   keyholder_needs_approval:
     type: options_buttons
-    weight: 13
+    weight: 19
     region: content
     settings: {  }
     third_party_settings: {  }
@@ -129,9 +154,28 @@ content:
       size: 60
       placeholder: ''
     third_party_settings: {  }
+  keyholder_quota_max:
+    type: number
+    weight: 16
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  keyholder_quota_period:
+    type: options_select
+    weight: 18
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  keyholder_quota_unit:
+    type: options_select
+    weight: 17
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   keyholder_self_approval:
     type: options_buttons
-    weight: 15
+    weight: 21
     region: content
     settings: {  }
     third_party_settings: {  }

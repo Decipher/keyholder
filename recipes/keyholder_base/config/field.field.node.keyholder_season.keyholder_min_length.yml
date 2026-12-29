@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_min_length
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_min_length
+field_name: keyholder_min_length
+entity_type: node
+bundle: keyholder_season
+label: 'Shortest booking'
+description: 'In hours, days or nights.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

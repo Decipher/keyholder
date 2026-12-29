@@ -45,14 +45,20 @@ final readonly class Context {
   }
 
   /**
-   * A thing's rule: its own value, its parent's, or the default.
+   * A thing's rule: a season's value, its own, its parent's, or the default.
    *
    * @param Thing $thing
    *   The thing.
    * @param string $name
    *   The rule, by its name on Thing.
+   * @param string|null $on
+   *   When a booking starts, "YYYY-MM-DD...". Seasons apply only with it.
    */
-  public function rule(Thing $thing, string $name): mixed {
+  public function rule(Thing $thing, string $name, ?string $on = NULL): mixed {
+    $season = $on === NULL ? NULL : $this->season($thing, $on);
+    if ($season instanceof Season && array_key_exists($name, $season->rules)) {
+      return $season->rules[$name];
+    }
     if ($thing->{$name} !== NULL) {
       return $thing->{$name};
     }
@@ -60,6 +66,37 @@ final readonly class Context {
       return $this->rule($this->things[$thing->parent], $name);
     }
     return $this->settings->defaults[$name] ?? NULL;
+  }
+
+  /**
+   * The season a thing is in on a date, if any. The first listed wins.
+   */
+  public function season(Thing $thing, string $on): ?Season {
+    foreach ($this->seasons($thing) as $season) {
+      if ($season->covers(Time::date($on))) {
+        return $season;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * The seasons that apply to a thing or something it is part of.
+   *
+   * @return Season[]
+   *   The seasons, in order.
+   */
+  public function seasons(Thing $thing): array {
+    $lineage = $this->lineage($thing);
+    return array_filter($this->settings->seasons, fn (Season $s): bool => array_intersect($lineage, $s->things) !== []);
+  }
+
+  /**
+   * The id of the thing at the top of a thing's family.
+   */
+  public function root(Thing $thing): string {
+    $lineage = $this->lineage($thing);
+    return $lineage[count($lineage) - 1];
   }
 
   /**

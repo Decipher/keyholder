@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_arrival_days
+    - node.type.keyholder_season
+  module:
+    - options
+id: node.keyholder_season.keyholder_arrival_days
+field_name: keyholder_arrival_days
+entity_type: node
+bundle: keyholder_season
+label: 'Start days'
+description: 'The days a stay or hire may start on.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_integer

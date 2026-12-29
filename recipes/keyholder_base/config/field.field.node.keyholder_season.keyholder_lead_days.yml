@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_lead_days
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_lead_days
+field_name: keyholder_lead_days
+entity_type: node
+bundle: keyholder_season
+label: 'Days notice'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

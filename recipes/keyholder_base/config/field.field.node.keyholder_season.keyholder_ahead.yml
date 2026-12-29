@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_ahead
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_ahead
+field_name: keyholder_ahead
+entity_type: node
+bundle: keyholder_season
+label: 'How far ahead'
+description: 'An ISO 8601 period, such as P14D for two weeks or P6M for six months.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

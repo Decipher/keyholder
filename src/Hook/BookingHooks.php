@@ -48,6 +48,11 @@ final class BookingHooks {
       'keyholder_start' => [self::MOMENT, '2027-03-01'],
       'keyholder_end' => [self::MOMENT, '2027-03-02'],
     ],
+    'keyholder_season' => [
+      'keyholder_ahead' => [self::PERIOD, 'P14D'],
+      'keyholder_season_start' => [self::DAY, '12-20'],
+      'keyholder_season_end' => [self::DAY, '02-01'],
+    ],
   ];
 
   /**
@@ -59,6 +64,11 @@ final class BookingHooks {
    * A time of day.
    */
   private const string CLOCK = '/^([01]\d|2[0-3]):[0-5]\d$/D';
+
+  /**
+   * A day of any year.
+   */
+  private const string DAY = '/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/D';
 
   /**
    * A date, or a date and time.
@@ -209,7 +219,7 @@ final class BookingHooks {
    */
   #[Hook('node_delete')]
   public function nodeDelete(NodeInterface $node): void {
-    if (in_array($node->bundle(), ['booking', 'closure', 'bookable'], TRUE)) {
+    if (in_array($node->bundle(), ['keyholder_booking', 'keyholder_closure', 'keyholder_thing', 'keyholder_season'], TRUE)) {
       $this->cacheTagsInvalidator->invalidateTags([BookingStore::CACHE_TAG]);
     }
   }
@@ -218,7 +228,7 @@ final class BookingHooks {
    * Saves the requests an acceptance declined, then queues the mails.
    */
   private function afterSave(NodeInterface $node): void {
-    if (in_array($node->bundle(), ['booking', 'closure', 'bookable'], TRUE)) {
+    if (in_array($node->bundle(), ['keyholder_booking', 'keyholder_closure', 'keyholder_thing', 'keyholder_season'], TRUE)) {
       $this->cacheTagsInvalidator->invalidateTags([BookingStore::CACHE_TAG]);
     }
     $outcome = $this->outcomes[$node] ?? NULL;

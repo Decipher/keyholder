@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.keyholder_needs_approval
+    - node.type.keyholder_season
+id: node.keyholder_season.keyholder_needs_approval
+field_name: keyholder_needs_approval
+entity_type: node
+bundle: keyholder_season
+label: 'Needs approval'
+description: 'An approver accepts or declines each request. Choose N/A to use the setting of the thing.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

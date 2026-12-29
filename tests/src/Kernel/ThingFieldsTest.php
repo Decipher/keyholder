@@ -60,6 +60,15 @@ final class ThingFieldsTest extends KeyholderKernelTestBase {
         'keyholder_end 2027-3-1' => FALSE,
       ],
     ];
+    yield 'a season' => [
+      'keyholder_season',
+      [
+        'keyholder_season_start 12-20' => TRUE,
+        'keyholder_season_end 20-12' => FALSE,
+        'keyholder_season_end 2-1' => FALSE,
+        'keyholder_ahead 1 year' => FALSE,
+      ],
+    ];
   }
 
   /**
