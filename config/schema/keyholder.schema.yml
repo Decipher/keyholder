@@ -1,0 +1,19 @@
+keyholder.settings:
+  type: config_object
+  label: 'Keyholder settings'
+  mapping:
+    waiting_holds_dates:
+      type: boolean
+      label: 'A waiting request holds the dates'
+    on_accept:
+      type: string
+      label: 'When a request is accepted: decline_clashes or leave'
+    closure_reason_public:
+      type: boolean
+      label: 'Members see why a thing is closed'
+    timezone:
+      type: string
+      label: 'The club timezone. Empty uses the site default.'
+    frozen_now:
+      type: string
+      label: 'Pin the clock to this club-local moment, YYYY-MM-DDTHH:MM, for a demo. Empty uses the real clock.'
