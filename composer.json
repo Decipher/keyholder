@@ -1,0 +1,21 @@
+{
+    "name": "drupal/keyholder",
+    "description": "Bookings for things a group shares, such as a hall, a court or a holiday house.",
+    "license": "GPL-2.0-or-later",
+    "type": "drupal-module",
+    "authors": [
+        {
+            "name": "Stuart Clark",
+            "homepage": "https://www.drupal.org/u/deciphered",
+            "role": "Maintainer"
+        }
+    ],
+    "homepage": "https://drupal.org/project/keyholder",
+    "support": {
+        "issues": "https://drupal.org/project/issues/keyholder",
+        "source": "https://git.drupalcode.org/project/keyholder"
+    },
+    "require": {
+        "php": ">=8.3"
+    }
+}

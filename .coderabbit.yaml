@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  auto_review:
+    # CodeRabbit reviews pull requests to the default branch only. Review those
+    # to every release line too, and to the branches of a stack.
+    base_branches:
+      - '^\d+(\.\d+)?\.x$'
+      - '^feature/'
+  path_filters:
+    # Drupal exports these files, one for each account, thing and booking.
+    - '!recipes/*/content/**'

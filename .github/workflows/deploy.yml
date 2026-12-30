@@ -1,0 +1,105 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows:
+      - Test
+    types:
+      - completed
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy to remote
+
+    # The checkout below names the commit that triggered the run. Only a push
+    # to this repository carries a commit meant for deployment; a pull
+    # request, fork or not, does not.
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-26.04
+
+    # A version tag deploys through the 'release' environment, so it waits for
+    # its required reviewers. The default branch and the '.x' branches deploy
+    # through 'canary', which has none. Both environments hold the deploy
+    # secrets and allow only the default branch and the major branches, so a
+    # pull request job can't read them. A 'workflow_run' job always has the
+    # default branch as its ref, so the expression picks the environment from
+    # the tested ref. A version tag with a suffix holds a '-', so a tag such
+    # as '1.2.3-rc.x' still takes 'release'.
+    environment: >-
+      ${{ github.event.workflow_run.head_branch != github.event.repository.default_branch
+      && !(endsWith(github.event.workflow_run.head_branch, '.x') && !contains(github.event.workflow_run.head_branch, '-'))
+      && 'release' || 'canary' }}
+
+    # Runs of a branch deploy 1 at a time, so no other run can push between
+    # the tip check of a run and its push.
+    concurrency:
+      group: deploy-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+      # The default queue cancels a waiting run when another one arrives. Runs
+      # arrive as their tests finish, so the cancelled one can hold the newest
+      # commit.
+      queue: max
+
+    permissions:
+      contents: read
+
+    env:
+      DEPLOY_USER_NAME: ${{ secrets.DEPLOY_USER_NAME }}
+      DEPLOY_USER_EMAIL: ${{ secrets.DEPLOY_USER_EMAIL }}
+      DEPLOY_REMOTE: ${{ secrets.DEPLOY_REMOTE }}
+      DEPLOY_PROCEED: ${{ vars.DEPLOY_PROCEED }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+    # Deployment is optional, so its steps run only when DEPLOY_REMOTE is set.
+    steps:
+      - name: Report missing deployment configuration
+        if: ${{ env.DEPLOY_REMOTE == '' }}
+        run: echo "::notice::Deployment is not configured. Set the DEPLOY_REMOTE secret to enable it."
+
+      - name: Checkout code
+        if: ${{ env.DEPLOY_REMOTE != '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # `workflow_run` resolves refs against the default branch, so the
+          # tested commit is named explicitly.
+          ref: ${{ env.HEAD_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the tooling
+        if: ${{ env.DEPLOY_REMOTE != '' }}
+        run: ./scripts/eddy-tooling
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install SSH key
+        if: ${{ env.DEPLOY_REMOTE != '' }}
+        uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3 # v2.8.1
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          # The action requires a value. 'unnecessary' adds no entry, since
+          # 'eddy-deploy' writes the known hosts file that the push checks the
+          # remote against, from its pinned keys and DEPLOY_SSH_KNOWN_HOSTS.
+          known_hosts: unnecessary
+
+      - name: Deploy to Remote
+        if: ${{ env.DEPLOY_REMOTE != '' }}
+        run: vendor/bin/eddy-deploy
+        env:
+          # Optional repository variable that renames the destination branch of
+          # the default branch. Every other branch deploys to its own name.
+          DEPLOY_BRANCH: ${{ vars.DEPLOY_BRANCH }}
+          # Optional repository variable with the host keys of a remote other
+          # than Drupal.org and GitHub.
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
+          DEPLOY_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEPLOY_REF: ${{ github.event.workflow_run.head_branch }}
+          DEPLOY_COMMIT: ${{ env.HEAD_SHA }}
+          # The checkout keeps no credentials, and a private repository needs
+          # them to fetch.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
