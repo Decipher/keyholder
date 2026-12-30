@@ -1,3 +1,4 @@
+Expirable
 ahoy
 alexskrypnyk
 ansiutf
@@ -39,7 +40,6 @@ elke
 endcode
 endhours
 ergebnis
-Expirable
 farah
 fffd
 gnomovision
@@ -91,6 +91,7 @@ qrencode
 quillbrook
 quoll
 rector
+refinable
 renovatebot
 ruleset
 sami

@@ -9,6 +9,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - [Installation](#installation)
 - [Sign in with an emailed code](#sign-in-with-an-emailed-code)
 - [Sign in with Facebook](#sign-in-with-facebook)
+- [Members only](#members-only)
 - [Druxt](#druxt)
 - [JSON:API](#jsonapi)
 - [Contributing](#contributing)
@@ -27,6 +28,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Close a thing for repairs, with a reason.
 - Give guests steps for arriving and leaving, such as turning off the gas. They tick each one off, and get a reminder if they leave an important one.
 - Show everybody when a thing is free, but never who booked it.
+- Hide everything until somebody signs in, for a private place such as a family holiday house.
 - Let members sign in with Facebook, or with a code sent to their email address, if you want that.
 - Show members' names only to approvers, and to the members who take turns with them. Members can see who approves.
 
@@ -91,6 +93,18 @@ $config['social_auth_facebook.settings']['client_secret'] = getenv('FACEBOOK_SEC
 If the email address already has an account here, the member logs in once to link the two. New people wait for an administrator to approve them, and then need the Member role.
 
 A decoupled site starts at `/oauth/authorize/facebook`, with the same parameters as `/oauth/authorize`.
+
+## Members only
+
+A private place can hide everything until somebody signs in: the things to book, their calendars, their pictures and who the members are. This is optional. Apply it after the Druxt recipe, if you use both.
+
+```bash
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_members_only
+```
+
+New accounts then wait for an administrator to approve them. New pictures are private files, so set `file_private_path` in `settings.php` first. Pictures you added earlier stay public until you add them again, and the status report says if there are any.
+
+To open the site again, set `members_only` in `keyholder.settings` to `false`.
 
 ## Druxt
 

@@ -23,3 +23,6 @@ keyholder.settings:
     steps_days:
       type: integer
       label: 'Days before and after a booking that its guest sees the steps'
+    members_only:
+      type: boolean
+      label: 'Visitors see nothing until they sign in'
