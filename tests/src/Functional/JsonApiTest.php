@@ -121,9 +121,10 @@ final class JsonApiTest extends JsonApiTestBase {
    * An approver decides about their own things only.
    */
   private function checkApprover(): void {
-    $query = ['include' => 'keyholder_things', 'page' => ['limit' => 50]];
+    $query = ['include' => 'keyholder_things,uid', 'page' => ['limit' => 50]];
     [, $document] = $this->call('GET', 'node/keyholder_booking', 'petra', query: $query);
-    $titles = array_map(fn (array $item): string => $item['attributes']['title'], $document['included']);
+    $titles = array_map(fn (array $item): string => $item['attributes']['title'] ?? $item['attributes']['display_name'], $document['included']);
+    $this->assertContains('Marek S.', $titles);
     $this->assertContains('Club hall', $titles);
     $this->assertNotContains('Tennis court', $titles);
 
@@ -149,6 +150,8 @@ final class JsonApiTest extends JsonApiTestBase {
       ['node/keyholder_season', ['filter' => ['keyholder_rotation.id' => $this->user('rosa')->uuid()]]],
       ['node/keyholder_thing', ['filter' => ['keyholder_approvers.name' => 'petra']]],
       ['user/user', ['filter' => ['name' => 'petra']]],
+      ['user/user', ['filter' => ['keyholder_display_name' => 'Petra V.']]],
+      ['node/keyholder_thing', ['filter' => ['keyholder_approvers.keyholder_display_name' => 'Petra V.']]],
       [
         'node/keyholder_thing',
         ['filter' => ['keyholder_arrival_steps.text' => ['operator' => 'CONTAINS', 'value' => '24']]],

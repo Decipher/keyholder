@@ -32,7 +32,7 @@ final class DemoRecipeTest extends BrowserTestBase {
     $this->applyRecipe(dirname(__DIR__, 3) . '/recipes/keyholder_demo');
 
     $this->assertSame(Quillbrook::NOW, $this->config('keyholder.settings')->get('frozen_now'));
-    $this->assertEqualsCanonicalizing(array_keys(Quillbrook::members()), $this->names());
+    $this->assertEquals(Quillbrook::members(), $this->names());
     $this->assertCount(count(Quillbrook::things()), $this->nodes('keyholder_thing'));
     $this->assertCount(count(Quillbrook::closures()), $this->nodes('keyholder_closure'));
     $this->assertCount(count(Quillbrook::seasons()), $this->nodes('keyholder_season'));
@@ -48,15 +48,19 @@ final class DemoRecipeTest extends BrowserTestBase {
   }
 
   /**
-   * The names of the accounts on the site, without the first.
+   * The people on the site, without the first account.
    *
-   * @return string[]
-   *   User names.
+   * @return array<string, string>
+   *   Names by username.
    */
   private function names(): array {
     $users = $this->container->get('entity_type.manager')->getStorage('user')->loadMultiple();
     unset($users[0], $users[1]);
-    return array_values(array_map(fn (EntityInterface $user): string => (string) $user->label(), $users));
+    $names = [];
+    foreach ($users as $user) {
+      $names[$user->getAccountName()] = (string) $user->getDisplayName();
+    }
+    return $names;
   }
 
   /**

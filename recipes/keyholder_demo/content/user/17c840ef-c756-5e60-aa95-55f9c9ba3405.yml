@@ -31,3 +31,6 @@ default:
   roles:
     -
       target_id: keyholder_member
+  keyholder_display_name:
+    -
+      value: 'Sami W.'

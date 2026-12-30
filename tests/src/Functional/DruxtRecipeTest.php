@@ -84,7 +84,7 @@ final class DruxtRecipeTest extends BrowserTestBase {
     $own = $this->json('jsonapi/node/keyholder_booking', ['include' => 'uid'], $token);
     $this->assertNotSame([], $own['data']);
     $owners = array_filter($own['included'], fn (array $item): bool => $item['type'] === 'user--user');
-    $this->assertSame([Quillbrook::ME], array_values(array_map(fn (array $user): string => $user['attributes']['display_name'], $owners)));
+    $this->assertSame([Quillbrook::members()[Quillbrook::ME]], array_values(array_map(fn (array $user): string => $user['attributes']['display_name'], $owners)));
 
     // Signing out cancels the token, and ends the Drupal session behind it.
     $revoked = $this->ask('POST', 'oauth/revoke', [

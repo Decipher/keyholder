@@ -33,3 +33,6 @@ default:
       target_id: keyholder_member
     -
       target_id: keyholder_approver
+  keyholder_display_name:
+    -
+      value: 'Petra V.'
