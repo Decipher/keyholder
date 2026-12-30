@@ -31,3 +31,6 @@ default:
   roles:
     -
       target_id: member
+  field_display_name:
+    -
+      value: 'Hugo P.'

@@ -24,6 +24,7 @@
         "drupal/logout_token": "^2.0.1",
         "drupal/magic_code": "^2.1",
         "drupal/pathauto": "^1.13",
+        "drupal/realname": "^2.0.2",
         "drupal/simple_oauth": "^6.1",
         "drupal/simple_oauth_revoke": "^3.0",
         "drupal/social_auth_facebook": "^4.0.4",
@@ -34,6 +35,7 @@
         "drupal/logout_token": "Lets a Druxt site end the Drupal session on sign-out, for the Keyholder Druxt recipe.",
         "drupal/magic_code": "Makes the codes, for the Keyholder emailed code recipe.",
         "drupal/pathauto": "Gives every thing an address, for the Keyholder Druxt recipe.",
+        "drupal/realname": "Shows members by name, for the Keyholder names recipe.",
         "drupal/simple_oauth": "Signs members in to a Druxt site, for the Keyholder Druxt recipe.",
         "drupal/simple_oauth_revoke": "Lets a Druxt site cancel its tokens on sign-out, for the Keyholder Druxt recipe.",
         "drupal/social_auth_facebook": "Signs members in with Facebook, for the Keyholder Facebook recipe."

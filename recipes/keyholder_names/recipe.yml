@@ -1,0 +1,25 @@
+name: 'Keyholder names'
+description: 'Shows members by the name they give, instead of their username.'
+type: Site
+install:
+  - field
+  - keyholder
+  - realname
+  - user
+config:
+  strict: false
+  actions:
+    core.entity_form_display.user.user.default:
+      createIfNotExists:
+        targetEntityType: user
+        bundle: user
+        mode: default
+        status: true
+      setComponent:
+        name: field_display_name
+        options:
+          type: string_textfield
+          weight: -11
+    realname.settings:
+      simpleConfigUpdate:
+        pattern: '[user:field_display_name]'

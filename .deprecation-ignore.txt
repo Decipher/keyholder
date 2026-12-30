@@ -36,3 +36,7 @@
 %Using @EntityType annotation for plugin with ID social_auth is deprecated%
 %Not supporting attribute discovery in Drupal\\social_api\\Plugin\\NetworkManager is deprecated%
 %user_login_finalize\(\) is deprecated%
+
+# Real Name 2.0.2, which only the names recipe installs, keeps a file of old
+# hooks for Drupal 10.
+%Autoloading hooks in the file \([^)]*/realname/realname\.views\.inc\) is deprecated%

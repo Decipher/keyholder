@@ -438,7 +438,7 @@ final class BookingHooks {
     $name = $field_definition->getName();
     [$private, $permission] = match ($field_definition->getTargetEntityTypeId()) {
       'node' => [in_array($name, [...self::PRIVATE_FIELDS, ...Steps::PRIVATE_FIELDS], TRUE), 'administer bookings'],
-      'user' => [$name === 'name', 'access user profiles'],
+      'user' => [in_array($name, ['name', 'field_display_name'], TRUE), 'access user profiles'],
       default => [FALSE, ''],
     };
     if (!$private) {
