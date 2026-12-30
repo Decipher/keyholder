@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 2f401984-059a-5f86-939d-790fde22ed80
+  bundle: booking
+  default_langcode: en
+  depends:
+    18a3d3ab-45f2-5dad-987f-77a278c07fa0: user
+    381c7f52-048f-5dda-ab30-b323741396b7: node
+default:
+  revision_uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  title:
+    -
+      value: 'Saltgrass House, 2027-03-19'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T21:00'
+  field_end:
+    -
+      value: '2027-03-22'
+  field_people:
+    -
+      value: 4
+  field_start:
+    -
+      value: '2027-03-19'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 381c7f52-048f-5dda-ab30-b323741396b7

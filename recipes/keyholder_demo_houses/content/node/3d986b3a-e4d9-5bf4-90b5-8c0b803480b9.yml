@@ -1,0 +1,85 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 3d986b3a-e4d9-5bf4-90b5-8c0b803480b9
+  bundle: bookable
+  default_langcode: en
+  depends:
+    18a3d3ab-45f2-5dad-987f-77a278c07fa0: user
+default:
+  revision_uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  title:
+    -
+      value: 'Ridge House'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_ahead:
+    -
+      value: P12M
+  field_approvers:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  field_booked_by_parts:
+    -
+      value: false
+  field_description:
+    -
+      value: 'Three bedrooms and a wood stove, up among the trees. Bring warm clothes, as it is cold at night even in summer.'
+      format: plain_text
+  field_end_time:
+    -
+      value: '10:00'
+  field_max_length:
+    -
+      value: 7
+  field_min_length:
+    -
+      value: 1
+  field_needs_approval:
+    -
+      value: true
+  field_sleeps:
+    -
+      value: 6
+  field_start_time:
+    -
+      value: '15:00'
+  field_unit:
+    -
+      value: night
+  field_arrival_steps:
+    -
+      text: 'Turn on the water at the tank'
+      important: true
+    -
+      text: 'Check there is dry wood inside'
+      important: false
+  field_departure_steps:
+    -
+      text: 'Let the fire go out and close the stove'
+      important: true
+    -
+      text: 'Turn off the water at the tank'
+      important: true
+    -
+      text: 'Bring in wood for whoever comes next'
+      important: false

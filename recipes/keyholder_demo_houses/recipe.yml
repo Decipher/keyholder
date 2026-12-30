@@ -1,0 +1,12 @@
+name: 'Keyholder demo: two houses'
+description: 'Three made-up households who share two holiday houses. Only for trying Keyholder: every account has the same known password, and the clock is pinned.'
+type: Site
+recipes:
+  - keyholder_base
+  - keyholder_names
+config:
+  actions:
+    keyholder.settings:
+      simpleConfigUpdate:
+        frozen_now: '2027-02-09T09:40'
+        timezone: Australia/Melbourne

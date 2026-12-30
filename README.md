@@ -61,7 +61,9 @@ php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_demo
 
 It adds the made-up Quillbrook Community Club. Sign in as `imogen`, a member, or `petra`, an approver. The password is `quillbrook`.
 
-**Never apply the demo to a real site.** Every account has that password, and the clock stays at 9 February 2027.
+For something smaller, `keyholder_demo_houses` has three households who share two holiday houses. Sign in as `wren`, or as `maeve`, who approves. Use one demo or the other, not both.
+
+**Never apply a demo to a real site.** Every account has that password, and the clock stays at 9 February 2027.
 
 ## Sign in with an emailed code
 

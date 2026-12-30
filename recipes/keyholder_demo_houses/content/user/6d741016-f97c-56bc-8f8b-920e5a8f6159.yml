@@ -1,0 +1,36 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: wren
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: 'wren@example.com'
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: member
+  field_display_name:
+    -
+      value: 'Wren A.'

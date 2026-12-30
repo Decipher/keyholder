@@ -1,0 +1,38 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: maeve
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: 'maeve@example.com'
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: member
+    -
+      target_id: approver
+  field_display_name:
+    -
+      value: 'Maeve D.'

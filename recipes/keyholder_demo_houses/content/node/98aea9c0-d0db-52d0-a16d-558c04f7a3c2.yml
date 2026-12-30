@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 98aea9c0-d0db-52d0-a16d-558c04f7a3c2
+  bundle: booking
+  default_langcode: en
+  depends:
+    6d741016-f97c-56bc-8f8b-920e5a8f6159: user
+    381c7f52-048f-5dda-ab30-b323741396b7: node
+default:
+  revision_uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  title:
+    -
+      value: 'Saltgrass House, 2027-02-26'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-07T18:30'
+  field_end:
+    -
+      value: '2027-03-01'
+  field_people:
+    -
+      value: 6
+  field_start:
+    -
+      value: '2027-02-26'
+  field_state:
+    -
+      value: waiting
+  field_things:
+    -
+      entity: 381c7f52-048f-5dda-ab30-b323741396b7
+  field_note:
+    -
+      value: 'Jun turns seven that weekend, so it would be lovely to be by the sea.'

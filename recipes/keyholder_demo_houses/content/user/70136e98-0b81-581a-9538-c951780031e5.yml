@@ -1,0 +1,36 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 70136e98-0b81-581a-9538-c951780031e5
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: idris
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: 'idris@example.com'
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: member
+  field_display_name:
+    -
+      value: 'Idris K.'

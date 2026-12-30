@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 5a7f9d33-43a1-5efa-ad59-3ea9c6da5587
+  bundle: booking
+  default_langcode: en
+  depends:
+    6d741016-f97c-56bc-8f8b-920e5a8f6159: user
+    381c7f52-048f-5dda-ab30-b323741396b7: node
+default:
+  revision_uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  title:
+    -
+      value: 'Saltgrass House, 2027-02-13'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-01-30T17:15'
+  field_end:
+    -
+      value: '2027-02-15'
+  field_people:
+    -
+      value: 5
+  field_start:
+    -
+      value: '2027-02-13'
+  field_state:
+    -
+      value: declined
+  field_things:
+    -
+      entity: 381c7f52-048f-5dda-ab30-b323741396b7
+  field_reason:
+    -
+      value: 'Idris has the house that weekend.'

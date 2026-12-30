@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 733aafe1-4dc5-5491-8222-75628129472b
+  bundle: season
+  default_langcode: en
+  depends:
+    18a3d3ab-45f2-5dad-987f-77a278c07fa0: user
+    381c7f52-048f-5dda-ab30-b323741396b7: node
+    3d986b3a-e4d9-5bf4-90b5-8c0b803480b9: node
+default:
+  revision_uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  title:
+    -
+      value: 'Summer holidays'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_quota_max:
+    -
+      value: 10
+  field_quota_period:
+    -
+      value: season
+  field_season_end:
+    -
+      value: '01-31'
+  field_season_start:
+    -
+      value: '12-18'
+  field_things:
+    -
+      entity: 381c7f52-048f-5dda-ab30-b323741396b7
+    -
+      entity: 3d986b3a-e4d9-5bf4-90b5-8c0b803480b9

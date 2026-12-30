@@ -1,0 +1,85 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 381c7f52-048f-5dda-ab30-b323741396b7
+  bundle: bookable
+  default_langcode: en
+  depends:
+    18a3d3ab-45f2-5dad-987f-77a278c07fa0: user
+default:
+  revision_uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  title:
+    -
+      value: 'Saltgrass House'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_ahead:
+    -
+      value: P12M
+  field_approvers:
+    -
+      entity: 18a3d3ab-45f2-5dad-987f-77a278c07fa0
+  field_booked_by_parts:
+    -
+      value: false
+  field_description:
+    -
+      value: 'Four bedrooms behind the dunes, with an outdoor shower and a long table on the verandah. The beach is two minutes down the track.'
+      format: plain_text
+  field_end_time:
+    -
+      value: '10:00'
+  field_max_length:
+    -
+      value: 14
+  field_min_length:
+    -
+      value: 1
+  field_needs_approval:
+    -
+      value: true
+  field_sleeps:
+    -
+      value: 8
+  field_start_time:
+    -
+      value: '15:00'
+  field_unit:
+    -
+      value: night
+  field_arrival_steps:
+    -
+      text: 'Turn the hot water on at the switchboard'
+      important: false
+    -
+      text: 'Open the blinds on the sea side'
+      important: false
+  field_departure_steps:
+    -
+      text: 'Turn the hot water off'
+      important: true
+    -
+      text: 'Rinse the sand off the verandah'
+      important: false
+    -
+      text: 'Take the rubbish and recycling with you'
+      important: true

@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: c06c3647-4963-5999-b65c-aeb00695fcee
+  bundle: booking
+  default_langcode: en
+  depends:
+    6d741016-f97c-56bc-8f8b-920e5a8f6159: user
+    3d986b3a-e4d9-5bf4-90b5-8c0b803480b9: node
+default:
+  revision_uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 6d741016-f97c-56bc-8f8b-920e5a8f6159
+  title:
+    -
+      value: 'Ridge House, 2027-02-19'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-01-24T20:10'
+  field_end:
+    -
+      value: '2027-02-22'
+  field_people:
+    -
+      value: 4
+  field_start:
+    -
+      value: '2027-02-19'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 3d986b3a-e4d9-5bf4-90b5-8c0b803480b9

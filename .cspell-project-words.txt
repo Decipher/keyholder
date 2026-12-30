@@ -1,4 +1,3 @@
-Expirable
 ahoy
 alexskrypnyk
 ansiutf
@@ -40,12 +39,14 @@ elke
 endcode
 endhours
 ergebnis
+Expirable
 farah
 fffd
 gnomovision
 headful
 hookspec
 icanon
+idris
 iexten
 initialisation
 initialised
@@ -59,6 +60,7 @@ langid
 leilani
 linkit
 lullabot
+maeve
 marek
 mglaman
 mikey
@@ -95,6 +97,7 @@ rector
 refinable
 renovatebot
 ruleset
+saltgrass
 sami
 sarif
 semgrep
@@ -116,6 +119,7 @@ vincentlanglet
 waxc
 webdriver
 webroot
+wren
 yournamespace
 yourproject
 yoyodyne

@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: f7526bf2-57ca-59ce-9a2f-48bdbb6de1c0
+  bundle: booking
+  default_langcode: en
+  depends:
+    70136e98-0b81-581a-9538-c951780031e5: user
+    381c7f52-048f-5dda-ab30-b323741396b7: node
+default:
+  revision_uid:
+    -
+      entity: 70136e98-0b81-581a-9538-c951780031e5
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 70136e98-0b81-581a-9538-c951780031e5
+  title:
+    -
+      value: 'Saltgrass House, 2027-02-27'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-08T09:10'
+  field_end:
+    -
+      value: '2027-03-02'
+  field_people:
+    -
+      value: 8
+  field_start:
+    -
+      value: '2027-02-27'
+  field_state:
+    -
+      value: waiting
+  field_things:
+    -
+      entity: 381c7f52-048f-5dda-ab30-b323741396b7
+  field_note:
+    -
+      value: 'My brother is over from interstate.'
