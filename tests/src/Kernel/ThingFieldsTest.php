@@ -112,6 +112,8 @@ final class ThingFieldsTest extends KeyholderKernelTestBase {
     yield 'one day' => ['2027-03-01', '2027-03-02', []];
     yield 'one hour' => ['2027-03-01T09:00', '2027-03-01T10:00', []];
     yield 'the same day' => ['2027-03-01', '2027-03-01', ['end_before_start']];
+    yield 'the same midnight' => ['2027-03-01', '2027-03-01T00:00', ['end_before_start']];
+    yield 'a day and a morning' => ['2027-03-01', '2027-03-01T09:00', []];
     yield 'back to front' => ['2027-03-02', '2027-03-01', ['end_before_start']];
     yield 'the same moment' => ['2027-03-01T09:00', '2027-03-01T09:00', ['end_before_start']];
   }

@@ -69,6 +69,7 @@ final class JsonApiErrorTest extends KeyholderKernelTestBase {
     $this->assertSame(422, $status);
     $this->assertSame(['too_long', 'taken'], array_column($document['errors'], 'code'));
     $this->assertSame(2, $document['errors'][0]['meta']['max']);
+    $this->assertSame('hour', $document['errors'][0]['meta']['unit']);
     $this->assertSame('2027-02-10T10:00', $document['errors'][1]['meta']['start']);
     $this->assertStringNotContainsString('imogen', (string) json_encode($document));
   }

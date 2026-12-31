@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Drupal\keyholder;
 
 use Drupal\keyholder\Rules\Booking;
+use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\DestructableInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Mail\MailManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Sends booking mails after the request, once everything is saved.
@@ -31,21 +34,30 @@ final class BookingMailer implements DestructableInterface {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly BookingStore $store,
     private readonly Connection $database,
+    // The mark has to be undone with the booking, so it is in its database.
+    #[Autowire(service: 'keyvalue.database')]
+    private readonly KeyValueFactoryInterface $keyValue,
   ) {}
 
   /**
    * Queues mails from an outcome, once its booking is really saved.
    *
-   * A save that is rolled back sends nothing.
+   * A save that is rolled back sends nothing, also when only that save is
+   * undone and the transaction around it goes on. Drupal still calls back
+   * then, so a mark saved with the booking tells whether it was kept.
    */
   public function queue(array $mails): void {
-    if (!$this->database->inTransaction()) {
+    if ($mails === [] || !$this->database->inTransaction()) {
       array_push($this->queue, ...$mails);
       return;
     }
-    $this->database->transactionManager()->addPostTransactionCallback(function (bool $saved) use ($mails): void {
-      if ($saved) {
+    $marks = $this->keyValue->get('keyholder.saved');
+    $mark = Crypt::randomBytesBase64(16);
+    $marks->set($mark, TRUE);
+    $this->database->transactionManager()->addPostTransactionCallback(function (bool $saved) use ($mails, $marks, $mark): void {
+      if ($saved && $marks->has($mark)) {
         array_push($this->queue, ...$mails);
+        $marks->delete($mark);
       }
     });
   }

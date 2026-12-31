@@ -86,6 +86,9 @@ abstract class KeyholderKernelTestBase extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('path_alias');
     $this->installSchema('node', ['node_access']);
+    // Creates the table, as MySQL cannot in a transaction. Sites have it.
+    $this->container->get('keyvalue.database')->get('keyholder.saved')->set('table', TRUE);
+    $this->container->get('keyvalue.database')->get('keyholder.saved')->delete('table');
     $this->installConfig(['system', 'user', 'node', 'filter', 'keyholder']);
     $this->config('keyholder.settings')->set('frozen_now', '2027-02-09T09:40')->set('timezone', 'Australia/Melbourne')->save();
     $this->config('system.site')->set('mail', 'club@example.com')->save();
