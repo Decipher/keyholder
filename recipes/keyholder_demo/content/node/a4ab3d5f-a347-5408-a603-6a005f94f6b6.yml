@@ -1,0 +1,59 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: a4ab3d5f-a347-5408-a603-6a005f94f6b6
+  bundle: booking
+  default_langcode: en
+  depends:
+    9d622cb9-2e3c-5312-a589-c996d85dc23b: user
+    8e45d160-2fa4-571d-a2a9-067b1b0d4ebe: node
+    4ac875b1-22fe-5def-a01a-3518e748e9f4: node
+    e56934d7-82bd-5c25-a5ed-fa1b29d73582: node
+default:
+  revision_uid:
+    -
+      entity: 9d622cb9-2e3c-5312-a589-c996d85dc23b
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 9d622cb9-2e3c-5312-a589-c996d85dc23b
+  title:
+    -
+      value: 'Wombat, Currawong, Possum, 2027-02-12'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-15'
+  field_people:
+    -
+      value: 7
+  field_start:
+    -
+      value: '2027-02-12'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 8e45d160-2fa4-571d-a2a9-067b1b0d4ebe
+    -
+      entity: 4ac875b1-22fe-5def-a01a-3518e748e9f4
+    -
+      entity: e56934d7-82bd-5c25-a5ed-fa1b29d73582

@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: c1d74151-3c5d-554a-ade5-4e45bfcfffa0
+  bundle: booking
+  default_langcode: en
+  depends:
+    02e7b2f7-9def-5d44-af27-79ab00d94df7: user
+    d90957cd-9a43-5234-a40a-899bfe24eaaf: node
+    ab9bf110-60a4-5904-a429-7f7c9d9d5b1f: node
+default:
+  revision_uid:
+    -
+      entity: 02e7b2f7-9def-5d44-af27-79ab00d94df7
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 02e7b2f7-9def-5d44-af27-79ab00d94df7
+  title:
+    -
+      value: 'Lyrebird, Magpie, 2027-02-19'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-21'
+  field_people:
+    -
+      value: 5
+  field_start:
+    -
+      value: '2027-02-19'
+  field_state:
+    -
+      value: waiting
+  field_things:
+    -
+      entity: d90957cd-9a43-5234-a40a-899bfe24eaaf
+    -
+      entity: ab9bf110-60a4-5904-a429-7f7c9d9d5b1f

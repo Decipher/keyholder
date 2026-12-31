@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 75445fc7-800c-52d6-ae8c-dcdd9aa57366
+  bundle: booking
+  default_langcode: en
+  depends:
+    c7e5ec70-c197-5db6-aa8c-3908431a6ce6: user
+    8e45d160-2fa4-571d-a2a9-067b1b0d4ebe: node
+default:
+  revision_uid:
+    -
+      entity: c7e5ec70-c197-5db6-aa8c-3908431a6ce6
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: c7e5ec70-c197-5db6-aa8c-3908431a6ce6
+  title:
+    -
+      value: 'Wombat, 2027-02-17'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-20'
+  field_people:
+    -
+      value: 2
+  field_start:
+    -
+      value: '2027-02-17'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 8e45d160-2fa4-571d-a2a9-067b1b0d4ebe

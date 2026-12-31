@@ -1,0 +1,68 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 24dca82e-d3a3-5cff-aa32-8734b4afda43
+  bundle: bookable
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'Brumblegap Lodge'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_ahead:
+    -
+      value: P6M
+  field_approvers:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  field_booked_by_parts:
+    -
+      value: true
+  field_description:
+    -
+      value: 'Nine rooms under one roof at Brumblegap, for walkers in summer and skiers in winter. Members share the kitchen, the fire and the drying room.'
+      format: plain_text
+  field_end_time:
+    -
+      value: '10:00'
+  field_max_length:
+    -
+      value: 10
+  field_min_length:
+    -
+      value: 2
+  field_needs_approval:
+    -
+      value: true
+  field_sleeps:
+    -
+      value: 24
+  field_start_time:
+    -
+      value: '14:00'
+  field_unit:
+    -
+      value: night

@@ -36,6 +36,12 @@ final readonly class Thing {
    * @param array<int, array{string, string}|array<int, array{string, string}>>|null $openHours
    *   For hour things: ISO weekday (1 is Monday) => [open, close], "HH:MM".
    *   A day with a break has a list of them.
+   * @param int[]|null $arrivalDays
+   *   For day and night things: the ISO weekdays a booking may start on.
+   * @param int[]|null $departureDays
+   *   The ISO weekdays a stay may end on, or the last day of a hire.
+   * @param int|null $lengthStep
+   *   Bookings come in blocks of this many units, such as 7 for whole weeks.
    * @param string|null $startTime
    *   When a day or night booking starts on its first day: arrive or collect.
    * @param string|null $endTime
@@ -44,6 +50,12 @@ final readonly class Thing {
    *   Whether an approver must accept each request.
    * @param bool|null $allowSelfApproval
    *   Whether an approver may accept their own request.
+   * @param int|null $quotaMax
+   *   The most one member may book in a period.
+   * @param string|null $quotaUnit
+   *   What the limit counts: 'units' (hours, days or nights) or 'bookings'.
+   * @param string|null $quotaPeriod
+   *   The period the limit is for: 'season', 'year', 'month' or 'week'.
    * @param string[] $approvers
    *   The user ids who accept or decline requests.
    * @param bool $bookable
@@ -60,10 +72,16 @@ final readonly class Thing {
     public ?string $ahead = NULL,
     public ?int $leadDays = NULL,
     public ?array $openHours = NULL,
+    public ?array $arrivalDays = NULL,
+    public ?array $departureDays = NULL,
+    public ?int $lengthStep = NULL,
     public ?string $startTime = NULL,
     public ?string $endTime = NULL,
     public ?bool $needsApproval = NULL,
     public ?bool $allowSelfApproval = NULL,
+    public ?int $quotaMax = NULL,
+    public ?string $quotaUnit = NULL,
+    public ?string $quotaPeriod = NULL,
     public array $approvers = [],
     public bool $bookable = TRUE,
   ) {}

@@ -1,0 +1,33 @@
+_meta:
+  version: '1.0'
+  entity_type: user
+  uuid: 17c840ef-c756-5e60-aa95-55f9c9ba3405
+  default_langcode: en
+default:
+  preferred_langcode:
+    -
+      value: en
+  name:
+    -
+      value: sami
+  pass:
+    -
+      value: quillbrook
+  mail:
+    -
+      value: sami@example.com
+  timezone:
+    -
+      value: Australia/Melbourne
+  status:
+    -
+      value: true
+  access:
+    -
+      value: 0
+  login:
+    -
+      value: 0
+  roles:
+    -
+      target_id: member

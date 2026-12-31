@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: c6d0c330-8707-5af3-a394-046055b64b82
+  bundle: booking
+  default_langcode: en
+  depends:
+    f945fe76-f189-5487-ac9c-6a9fd312b91d: user
+    49eedcd2-de94-5ca4-aeac-8d5166c5fe04: node
+default:
+  revision_uid:
+    -
+      entity: f945fe76-f189-5487-ac9c-6a9fd312b91d
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: f945fe76-f189-5487-ac9c-6a9fd312b91d
+  title:
+    -
+      value: 'Club hall, 2027-02-10T18:00'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_asked_at:
+    -
+      value: '2027-02-01T09:00'
+  field_end:
+    -
+      value: '2027-02-10T20:00'
+  field_people:
+    -
+      value: 2
+  field_start:
+    -
+      value: '2027-02-10T18:00'
+  field_state:
+    -
+      value: confirmed
+  field_things:
+    -
+      entity: 49eedcd2-de94-5ca4-aeac-8d5166c5fe04

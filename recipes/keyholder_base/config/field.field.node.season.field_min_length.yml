@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_min_length
+    - node.type.season
+id: node.season.field_min_length
+field_name: field_min_length
+entity_type: node
+bundle: season
+label: 'Shortest booking'
+description: 'In hours, days or nights.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 1
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

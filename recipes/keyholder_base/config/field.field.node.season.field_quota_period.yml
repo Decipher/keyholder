@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quota_period
+    - node.type.season
+  module:
+    - options
+id: node.season.field_quota_period
+field_name: field_quota_period
+entity_type: node
+bundle: season
+label: Each
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

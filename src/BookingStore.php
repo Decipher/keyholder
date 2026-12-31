@@ -9,6 +9,7 @@ use Drupal\keyholder\Rules\Closure;
 use Drupal\keyholder\Rules\Context;
 use Drupal\keyholder\Rules\Outcome;
 use Drupal\keyholder\Rules\Rules;
+use Drupal\keyholder\Rules\Season;
 use Drupal\keyholder\Rules\Settings;
 use Drupal\keyholder\Rules\Thing;
 use Drupal\keyholder\Rules\Time;
@@ -131,6 +132,25 @@ final readonly class BookingStore {
   }
 
   /**
+   * Whether an account takes turns at a season, or approves its things.
+   */
+  public function sharesTurns(NodeInterface $season, AccountInterface $account): bool {
+    $id = (string) $account->id();
+    if (in_array($id, array_map(strval(...), array_column($season->get('field_rotation')->getValue(), 'target_id')), TRUE)) {
+      return TRUE;
+    }
+    $ids = array_column($season->get('field_things')->getValue(), 'target_id');
+    $context = $this->context($ids);
+    foreach ($context->things as $thing) {
+      // A place's parts are in the season too, and may have other approvers.
+      if (array_intersect($context->lineage($thing), $ids) !== [] && in_array($id, $context->approvers($thing), TRUE)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /**
    * How many seconds an answer that depends on the time may be cached.
    *
    * Every time zone is some quarters of an hour from UTC, so a new hour or day
@@ -163,7 +183,52 @@ final readonly class BookingStore {
       waitingHoldsDates: (bool) $config->get('waiting_holds_dates'),
       onAccept: $config->get('on_accept') ?: Settings::ON_ACCEPT_DECLINE_CLASHES,
       closureReasonPublic: (bool) ($config->get('closure_reason_public') ?? TRUE),
+      quotaCountsWaiting: (bool) ($config->get('quota_counts_waiting') ?? TRUE),
+      seasons: $this->seasons(),
     );
+  }
+
+  /**
+   * Every published season.
+   *
+   * @return \Drupal\keyholder\Rules\Season[]
+   *   The seasons, oldest first.
+   */
+  private function seasons(): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $ids = $storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'season')
+      ->condition('status', 1)
+      ->sort('nid')
+      ->execute();
+    $seasons = [];
+    foreach ($storage->loadMultiple($ids) as $node) {
+      $seasons[] = new Season(
+        (string) $node->id(),
+        (string) $node->label(),
+        array_map(strval(...), array_column($node->get('field_things')->getValue(), 'target_id')),
+        (string) $node->get('field_season_start')->value,
+        (string) $node->get('field_season_end')->value,
+        $this->ruleValues($node),
+        array_map(strval(...), array_column($node->get('field_rotation')->getValue(), 'target_id')),
+        (int) $node->get('field_rotation_from')->value,
+        $node->get('field_open_before')->value ?: NULL,
+      );
+    }
+    return $seasons;
+  }
+
+  /**
+   * A booking member's past share of each season at the booked place.
+   *
+   * @return array<int, array<string, mixed>>
+   *   One row for each season, newest first.
+   */
+  public function history(NodeInterface $booking): array {
+    $ids = array_column($booking->get('field_things')->getValue(), 'target_id');
+    $context = $this->context($ids);
+    $thing = $context->things[(string) reset($ids)] ?? NULL;
+    return $thing === NULL ? [] : Rules::history((string) $booking->getOwnerId(), $thing, $context, $this->now());
   }
 
   /**
@@ -330,8 +395,7 @@ final readonly class BookingStore {
     $parent = (string) $thing->get('field_part_of')->target_id;
     $slots = [];
     // Only the window members can book in: from now to the furthest start.
-    $thing_rule = $context->things[$mine] ?? NULL;
-    $until = $thing_rule ? Time::addPeriod(substr($now, 0, 10), $context->rule($thing_rule, 'ahead')) : '9999';
+    $until = isset($context->things[$mine]) ? $this->lastStart($context->things[$mine], $context, $now) : '9999';
     $add = function (array $ids, string $start, string $end, string $status, ?string $reason = NULL) use (&$slots, $mine, $parent, $now, $until): void {
       if ($end <= substr($now, 0, strlen($end)) || substr($start, 0, 10) > $until) {
         return;
@@ -369,6 +433,15 @@ final readonly class BookingStore {
     $order = fn (array $slot): array => [$slot['start'], (string) $slot['part']];
     usort($slots, fn (array $a, array $b): int => $order($a) <=> $order($b));
     return $slots;
+  }
+
+  /**
+   * The last day a booking of a thing may start, over all its seasons.
+   */
+  private function lastStart(Thing $thing, Context $context, string $now): string {
+    $periods = array_column(array_column($context->seasons($thing), 'rules'), 'ahead');
+    $periods[] = $context->rule($thing, 'ahead');
+    return max(array_map(fn (string $period): string => Time::addPeriod(Time::date($now), $period), $periods));
   }
 
   /**
@@ -421,9 +494,9 @@ final readonly class BookingStore {
   }
 
   /**
-   * The rules a thing node sets, by their names on Thing.
+   * The rules a thing or season node sets, by their names on Thing.
    *
-   * An empty field sets nothing, so the parent's value or the default counts.
+   * An empty field sets nothing, so the value comes from elsewhere.
    *
    * @return array<string, mixed>
    *   Only the rules that are set.
@@ -436,12 +509,16 @@ final readonly class BookingStore {
       'sleeps' => ['field_sleeps', 'int'],
       'minLength' => ['field_min_length', 'int'],
       'maxLength' => ['field_max_length', 'int'],
+      'lengthStep' => ['field_length_step', 'int'],
       'ahead' => ['field_ahead', 'string'],
       'leadDays' => ['field_lead_days', 'int'],
       'startTime' => ['field_start_time', 'string'],
       'endTime' => ['field_end_time', 'string'],
       'needsApproval' => ['field_needs_approval', 'bool'],
       'allowSelfApproval' => ['field_self_approval', 'bool'],
+      'quotaMax' => ['field_quota_max', 'int'],
+      'quotaUnit' => ['field_quota_unit', 'string'],
+      'quotaPeriod' => ['field_quota_period', 'string'],
     ];
     foreach ($map as $name => [$field, $type]) {
       if ($has($field)) {
@@ -451,6 +528,11 @@ final readonly class BookingStore {
           'bool' => (bool) $value,
           default => (string) $value,
         };
+      }
+    }
+    foreach (['arrivalDays' => 'field_arrival_days', 'departureDays' => 'field_departure_days'] as $name => $field) {
+      if ($has($field)) {
+        $values[$name] = array_map(intval(...), array_column($node->get($field)->getValue(), 'value'));
       }
     }
     if ($has('field_open_hours')) {

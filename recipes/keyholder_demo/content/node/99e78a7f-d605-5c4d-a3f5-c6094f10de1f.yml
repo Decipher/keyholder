@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 99e78a7f-d605-5c4d-a3f5-c6094f10de1f
+  bundle: closure
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    469772c2-842d-51b4-afaf-b5f85b312eb5: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: 'New lines painted'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_end:
+    -
+      value: '2027-02-11T12:00'
+  field_reason:
+    -
+      value: 'New lines painted'
+  field_start:
+    -
+      value: '2027-02-11T07:00'
+  field_thing:
+    -
+      entity: 469772c2-842d-51b4-afaf-b5f85b312eb5

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Season
+type: season
+description: 'A part of every year when some things have different rules, such as peak season. An empty rule keeps the usual one.'
+help: null
+new_revision: false
+preview_mode: 1
+display_submitted: true

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_length_step
+    - node.type.season
+id: node.season.field_length_step
+field_name: field_length_step
+entity_type: node
+bundle: season
+label: 'Book in blocks of'
+description: 'Such as 7 for whole weeks.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 1
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

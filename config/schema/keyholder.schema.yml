@@ -11,6 +11,9 @@ keyholder.settings:
     closure_reason_public:
       type: boolean
       label: 'Members see why a thing is closed'
+    quota_counts_waiting:
+      type: boolean
+      label: 'Waiting requests count toward a member limit'
     timezone:
       type: string
       label: 'The club timezone. Empty uses the site default.'

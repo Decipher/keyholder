@@ -1,0 +1,47 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: aedf6a01-74b0-5535-a550-1e24346a0068
+  bundle: bookable
+  default_langcode: en
+  depends:
+    89135c01-e73b-5a43-a387-cc75f5d77051: user
+    24dca82e-d3a3-5cff-aa32-8734b4afda43: node
+default:
+  revision_uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  status:
+    -
+      value: true
+  uid:
+    -
+      entity: 89135c01-e73b-5a43-a387-cc75f5d77051
+  title:
+    -
+      value: Quoll
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_beds:
+    -
+      value: '1 bunk'
+  field_booked_by_parts:
+    -
+      value: false
+  field_part_of:
+    -
+      entity: 24dca82e-d3a3-5cff-aa32-8734b4afda43
+  field_sleeps:
+    -
+      value: 2
