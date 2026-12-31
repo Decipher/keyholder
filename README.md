@@ -134,6 +134,12 @@ It gives every thing an address and a picture, makes a list of things the front 
 
 Save the two key paths at `/admin/config/people/simple_oauth`. Then edit the _Keyholder Druxt site_ consumer at `/admin/config/services/consumer`, and set its redirect URI to your site's address, ending in `/callback`.
 
+Booking mails link to Drupal. To link to your own site, set `booking_url` in `keyholder.settings`, with `{uuid}` or `{id}` where the booking's id goes:
+
+```bash
+drush config:set keyholder.settings booking_url 'https://example.com/booking/{uuid}'
+```
+
 ## JSON:API
 
 Things, bookings, closures and seasons are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.

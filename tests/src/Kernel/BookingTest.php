@@ -224,10 +224,20 @@ final class BookingTest extends KeyholderKernelTestBase {
   }
 
   /**
-   * The mail about a new request links to it.
+   * The mail about a new request links to it, in Drupal or in a frontend.
    */
   public function testNewRequestMailHasLink(): void {
-    $booking = $this->book([$this->rooms[0]], '2027-02-12', '2027-02-14');
+    $site = 'https://club.example/booking/';
+    foreach (['12' => '{uuid}', '16' => '{id}'] as $day => $placeholder) {
+      $this->config('keyholder.settings')->set('booking_url', $site . $placeholder)->save();
+      $booking = $this->book([$this->rooms[0]], '2027-02-' . $day, '2027-02-' . ($day + 2));
+      $this->sentMails();
+      $id = $placeholder === '{id}' ? $booking->id() : $booking->uuid();
+      $this->assertStringContainsString($site . $id, (string) $this->getMails()[0]['body']);
+    }
+
+    $this->config('keyholder.settings')->set('booking_url', '')->save();
+    $booking = $this->book([$this->rooms[0]], '2027-02-20', '2027-02-22');
     $this->sentMails();
     $this->assertStringContainsString('/node/' . $booking->id(), (string) $this->getMails()[0]['body']);
   }

@@ -214,6 +214,16 @@ final readonly class BookingStore {
   }
 
   /**
+   * The address of a booking, for the people it is sent to.
+   */
+  public function url(NodeInterface $booking): string {
+    $url = (string) $this->configFactory->get('keyholder.settings')->get('booking_url');
+    return $url === ''
+      ? $booking->toUrl('canonical', ['absolute' => TRUE])->toString()
+      : strtr($url, ['{uuid}' => (string) $booking->uuid(), '{id}' => (string) $booking->id()]);
+  }
+
+  /**
    * How many seconds an answer that depends on the time may be cached.
    *
    * Every time zone is some quarters of an hour from UTC, so a new hour or day
