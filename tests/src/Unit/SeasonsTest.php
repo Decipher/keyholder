@@ -339,6 +339,10 @@ final class SeasonsTest extends TestCase {
     // They leave on the day it starts, or arrive on the day it ends.
     $this->assertSame([], $codes($rosa->with(['end' => '2027-12-20'])));
     $this->assertSame([], $codes($rosa->with(['start' => '2028-01-05', 'end' => '2028-01-08'])));
+    // Theirs this year, and somebody else's at the end of the same stay.
+    $long = $this->context(['lodge' => ['ahead' => 'P2Y', 'maxLength' => 400]], ['seasons' => [$this->christmas()]]);
+    $this->assertSame(['not_your_turn'], $this->codes($this->booking('wombat', '2027-12-20', '2028-12-22'), $long));
+    $this->assertSame([], $this->codes($this->booking('wombat', '2027-12-20', '2028-12-20'), $long));
     // Christmas 2028 is Callum's, and this stay is longer than the rules allow.
     $this->assertSame(['too_long', 'not_your_turn'], $codes($this->booking('wombat', '2028-01-05', '9999-01-05')));
   }

@@ -124,10 +124,10 @@ A patch that no longer applies fails the build. `scripts/eddy-tooling` applies t
 
 To avoid GitHub API rate limits, set the `GITHUB_TOKEN` environment variable to a GitHub personal access token. The build passes the token to its own Composer commands through `COMPOSER_AUTH` and leaves your global Composer configuration as it is.
 
-When `COMPOSER_AUTH` is already set, in your shell or in `.env`, the build uses it as it is and leaves `GITHUB_TOKEN` out. If that `COMPOSER_AUTH` holds no GitHub credentials, remove it from both your shell and `.env`, or add the token to it in your shell:
+When `COMPOSER_AUTH` is already set, in your shell or in `.env`, the build uses it as it is and leaves `GITHUB_TOKEN` out. If that `COMPOSER_AUTH` holds no GitHub credentials, remove it from both your shell and `.env`, or add the token to it in your shell. This replaces the whole value, so repeat what it already holds:
 
 ```bash
-export COMPOSER_AUTH='{"github-oauth": {"github.com": "<token>"}}'
+export COMPOSER_AUTH='{"http-basic": {"repo.example.com": {"username": "<user>", "password": "<password>"}}, "github-oauth": {"github.com": "<token>"}}'
 ```
 
 Don't put this value in `.env`. `make` and `ahoy` read quotes there differently.

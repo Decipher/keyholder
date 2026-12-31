@@ -553,7 +553,10 @@ final class Rules {
    * Checks no date is in a season kept for someone else's turn.
    */
   private static function checkTurn(Booking $request, Context $context, Thing $first, string $now): array {
-    foreach (Time::dates($request->start, $request->end) as $date) {
+    // The turn moves on each year, so one year of dates is not enough. A
+    // longer booking than this is refused for its length.
+    $limit = max(366, (int) $context->rule($first, 'maxLength', $request->start));
+    foreach (Time::dates($request->start, $request->end, $limit) as $date) {
       $season = $context->season($first, $date);
       if (!$season instanceof Season) {
         continue;

@@ -111,17 +111,23 @@ final class Time {
   }
 
   /**
-   * Every date a booking uses, up to a year of them.
+   * Every date a booking uses, up to a limit.
    *
    * The day a stay or hire ends is not one, as the next one can start then.
+   *
+   * @param string $start
+   *   The first moment or date.
+   * @param string $end
+   *   The moment or date after the last.
+   * @param int $limit
+   *   The most dates. A year of them meets every season.
    *
    * @return \Generator<string>
    *   Dates, "YYYY-MM-DD".
    */
-  public static function dates(string $start, string $end): \Generator {
+  public static function dates(string $start, string $end, int $limit = 366): \Generator {
     $date = self::date($start);
-    // A season comes once a year, so more dates would meet the same ones.
-    for ($i = 0; $i === 0 || $i < 366 && $date < self::date($end); $i++) {
+    for ($i = 0; $i === 0 || $i < $limit && $date < self::date($end); $i++) {
       yield $date;
       $date = self::addDays($date, 1);
     }
