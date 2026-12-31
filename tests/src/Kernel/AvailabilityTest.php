@@ -72,7 +72,7 @@ final class AvailabilityTest extends KeyholderKernelTestBase {
     $time = $this->createStub(TimeInterface::class);
     // One minute to midnight in Kathmandu.
     $time->method('getCurrentTime')->willReturn(strtotime('2027-02-09T23:59:00+05:45'));
-    $store = new BookingStore($this->container->get('entity_type.manager'), $this->container->get('config.factory'), $this->container->get('lock'), $time);
+    $store = new BookingStore($this->container->get('entity_type.manager'), $this->container->get('config.factory'), $this->container->get('lock'), $time, $this->container->get('database'));
     $this->assertSame(60, $store->cacheFor());
     $this->assertLessThanOrEqual(900, $this->reload($this->court)->getCacheMaxAge());
   }

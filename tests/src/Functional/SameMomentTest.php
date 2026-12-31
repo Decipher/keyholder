@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\keyholder\Functional;
 
+use Drupal\keyholder\Rules\Time;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,6 +33,43 @@ final class SameMomentTest extends JsonApiTestBase {
       $this->checkApprovals($day);
       $this->checkBookings($day);
     }
+  }
+
+  /**
+   * People who want different rooms of one place all get an answer.
+   */
+  public function testDifferentRooms(): void {
+    $rooms = ['imogen' => 'Wombat', 'rosa' => 'Wagtail', 'callum' => 'Bogong'];
+    foreach (['2027-05-03', '2027-05-10', '2027-05-17', '2027-05-24'] as $day) {
+      $end = Time::addDays($day, 2);
+      $this->assertAllBook($rooms, $day, $end);
+
+      // The same, straight after an approver cancels a stay there.
+      $from = Time::addDays($day, 3);
+      $end = Time::addDays($day, 5);
+      [, $document] = $this->ask('imogen', 'Wombat', $from, $end);
+      $id = $document['data']['id'];
+      $this->assertSame(200, $this->patch($id, 'petra', ['keyholder_state' => 'confirmed'])[0]);
+      $cancel = ['keyholder_state' => 'cancelled', 'keyholder_reason' => 'The roof leaks.'];
+      $this->assertSame(200, $this->patch($id, 'petra', $cancel)[0]);
+      $this->assertAllBook(['rosa' => 'Wombat', 'callum' => 'Wagtail'], $from, $end);
+    }
+  }
+
+  /**
+   * Checks that people who ask for a room at once all succeed.
+   */
+  private function assertAllBook(array $rooms, string $start, string $end): void {
+    $requests = [];
+    foreach ($rooms as $name => $room) {
+      $requests[] = $this->start('POST', 'node/keyholder_booking', $name, $this->request($room, $start, $end));
+    }
+    $codes = [];
+    foreach (Utils::unwrap($requests) as $response) {
+      [$status, $document] = $this->answer($response);
+      $codes[] = trim($status . ' ' . implode(' ', array_column($document['errors'] ?? [], 'code')));
+    }
+    $this->assertSame(array_fill(0, count($rooms), '201'), $codes, $start);
   }
 
   /**

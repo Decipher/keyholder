@@ -16,6 +16,7 @@ use Drupal\keyholder\Rules\Time;
 use Drupal\keyholder\Rules\Violation;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -37,7 +38,7 @@ final readonly class BookingStore {
   public const string CACHE_TAG = 'keyholder:availability';
 
   /**
-   * How long to wait for another booking of the same things to finish. */
+   * How many seconds to wait for other bookings of the same things. */
   private const int LOCK_WAIT = 10;
 
   public function __construct(
@@ -46,6 +47,7 @@ final readonly class BookingStore {
     #[Autowire(service: 'lock')]
     private LockBackendInterface $lock,
     private TimeInterface $time,
+    private Connection $database,
   ) {}
 
   /**
@@ -335,8 +337,9 @@ final readonly class BookingStore {
   /**
    * Takes a lock for each place a booking touches, in a fixed order.
    *
-   * Held until the request ends, so a second booking of the same things
-   * waits, then reads storage after the first has saved.
+   * A second booking of the same things waits, then reads storage after the
+   * first has saved. A check keeps the locks for the save that follows it. The
+   * save gives them back once it is kept or undone, before any mail is sent.
    *
    * A move locks the place it leaves too, so it cannot cross with a decision
    * made there.
@@ -359,10 +362,20 @@ final readonly class BookingStore {
     }
     $roots = array_unique($roots);
     sort($roots);
-    foreach ($roots as $root) {
-      $name = 'keyholder:' . $root;
-      if (!$this->lock->acquire($name, 30.0) && ($this->lock->wait($name, self::LOCK_WAIT) || !$this->lock->acquire($name, 30.0))) {
-        return FALSE;
+    $names = array_map(fn (mixed $root): string => 'keyholder:' . $root, $roots);
+    if ($this->database->inTransaction()) {
+      $this->database->transactionManager()->addPostTransactionCallback(function () use ($names): void {
+        array_map($this->lock->release(...), $names);
+      });
+    }
+    $until = microtime(TRUE) + self::LOCK_WAIT;
+    foreach ($names as $name) {
+      // Several may wait for one lock, so somebody else can be first each time.
+      while (!$this->lock->acquire($name, 30.0)) {
+        $left = (int) ceil($until - microtime(TRUE));
+        if ($left <= 0 || $this->lock->wait($name, $left)) {
+          return FALSE;
+        }
       }
     }
     return TRUE;
