@@ -93,6 +93,45 @@ final class AvailabilityTest extends KeyholderKernelTestBase {
   }
 
   /**
+   * Stays that touch are one stretch, in each room and in the whole place.
+   */
+  public function testTouchingSlots(): void {
+    $this->config('keyholder.settings')->set('on_accept', 'leave')->save();
+    $stays = [
+      [0, '2027-02-12', '2027-02-14', 'confirmed'],
+      [0, '2027-02-14', '2027-02-17', 'confirmed'],
+      [1, '2027-02-14', '2027-02-16', 'confirmed'],
+      // A night apart, so nothing joins these to the others.
+      [0, '2027-02-18', '2027-02-20', 'waiting'],
+      [0, '2027-02-19', '2027-02-21', 'waiting'],
+      [0, '2027-02-20', '2027-02-22', 'waiting'],
+    ];
+    foreach ($stays as $n => [$room, $start, $end, $state]) {
+      $stay = $this->book([$this->rooms[$room]], $start, $end, $n % 2 ? $this->other : $this->member);
+      if ($state === 'confirmed') {
+        $this->decide($stay, $state, $this->approver);
+      }
+    }
+    $list = fn (NodeInterface $thing): array => array_map(
+      fn (array $slot): array => [$slot['start'], $slot['end'], $slot['status'], $slot['part']],
+      $this->slots($thing),
+    );
+    $one = $this->rooms[0]->uuid();
+    $two = $this->rooms[1]->uuid();
+    $this->assertSame([
+      ['2027-02-12', '2027-02-17', 'taken', $one],
+      ['2027-02-14', '2027-02-16', 'taken', $two],
+      ['2027-02-18', '2027-02-22', 'waiting', $one],
+      ['2027-02-19', '2027-02-21', 'waiting', $one],
+    ], $list($this->lodge));
+    $this->assertSame([
+      ['2027-02-12', '2027-02-17', 'taken', NULL],
+      ['2027-02-18', '2027-02-22', 'waiting', NULL],
+      ['2027-02-19', '2027-02-21', 'waiting', NULL],
+    ], $list($this->rooms[0]));
+  }
+
+  /**
    * Past slots are left out.
    */
   public function testPastSlots(): void {

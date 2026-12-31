@@ -671,22 +671,38 @@ final class Rules {
 
   /**
    * Checks the request against confirmed bookings and the member's own.
+   *
+   * Someone else's dates are named only as far as the request reaches, and as
+   * one stretch where they touch, so nobody learns when others come and go.
    */
   private static function checkClashes(Booking $request, Context $context): array {
     $violations = [];
+    $theirs = ['taken' => [], 'held' => []];
     foreach ($context->bookings as $other) {
       if ($other->id !== NULL && $other->id === $request->id || !$context->clash($request, $other)) {
         continue;
       }
+      $own = $other->member === $request->member;
       $params = ['@start' => $other->start, '@end' => $other->end];
+      $shared = [max($request->start, $other->start), min($request->end, $other->end)];
       if ($other->holds()) {
-        $violations[] = new Violation('taken', 'Taken from @start to @end.', $params);
+        if ($own) {
+          $violations[] = new Violation('taken', 'Taken from @start to @end.', $params);
+        }
+        else {
+          $theirs['taken'][] = $shared;
+        }
       }
-      elseif ($other->state === Booking::WAITING && $other->member === $request->member) {
+      elseif ($other->state === Booking::WAITING && $own) {
         $violations[] = new Violation('own_waiting', 'You already asked for @start to @end. Cancel that request first.', $params + ['@id' => $other->id]);
       }
       elseif ($other->state === Booking::WAITING && $context->settings->waitingHoldsDates) {
-        $violations[] = new Violation('held', 'Someone has asked for @start to @end.', $params);
+        $theirs['held'][] = $shared;
+      }
+    }
+    foreach (['taken' => 'Taken from @start to @end.', 'held' => 'Someone has asked for @start to @end.'] as $code => $message) {
+      foreach (Time::join($theirs[$code]) as [$start, $end]) {
+        $violations[] = new Violation($code, $message, ['@start' => $start, '@end' => $end]);
       }
     }
     return $violations;

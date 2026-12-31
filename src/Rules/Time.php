@@ -38,6 +38,30 @@ final class Time {
   }
 
   /**
+   * Joins stretches that overlap, or where one starts as another ends.
+   *
+   * @param list<array{string, string}> $stretches
+   *   A start and an end each.
+   *
+   * @return list<array{string, string}>
+   *   As few stretches as cover the same time, in order.
+   */
+  public static function join(array $stretches): array {
+    sort($stretches);
+    $joined = [];
+    foreach ($stretches as [$start, $end]) {
+      $last = count($joined) - 1;
+      if ($last >= 0 && $start <= $joined[$last][1]) {
+        $joined[$last] = [$joined[$last][0], max($joined[$last][1], $end)];
+      }
+      else {
+        $joined[] = [$start, $end];
+      }
+    }
+    return $joined;
+  }
+
+  /**
    * Parses a date or moment.
    */
   public static function parse(string $value): \DateTimeImmutable {
