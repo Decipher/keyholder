@@ -4,7 +4,7 @@ Follow this page to release a new version of Keyholder. It's for maintainers who
 
 ## How a release works
 
-A release starts from a version tag that a maintainer pushes from the default branch or a major branch, such as `2.x`. These workflows take part:
+A release starts from a version tag that a maintainer pushes from the default branch or a release branch, such as `2.0.x`. These workflows take part:
 
 | Workflow | File | Runs on | Does |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Make sure you have the following:
 
 ## Release a version
 
-1. On an up-to-date default branch, or the major branch of the release, such as `1.x` for `1.2.3`, tag the commit and push the tag:
+1. On an up-to-date default branch, or the release branch, such as `1.2.x` for `1.2.3`, tag the commit and push the tag:
 
    ```bash
    git tag 1.2.3
@@ -45,7 +45,7 @@ Push 1 version tag at a time, and push the tag before you publish the release. P
 
 ## Deployment secrets and variables
 
-A version tag deploys through the `release` environment, and the default branch and the `.x` branches deploy through `canary`. Keep the 4 secrets in both environments, under **Settings > Environments**. Both environments allow only the default branch and the major branches, such as `2.x`, so a pull request job can't read the secrets in them.
+A version tag deploys through the `release` environment, and the default branch and the `.x` branches deploy through `canary`. Keep the 4 secrets in both environments, under **Settings > Environments**. Both environments allow only the default branch and the release branches, such as `2.0.x`, so a pull request job can't read the secrets in them.
 
 `deploy.yml` reads these secrets and variables:
 
