@@ -9,6 +9,7 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - [Installation](#installation)
 - [Sign in with an emailed code](#sign-in-with-an-emailed-code)
 - [Sign in with Facebook](#sign-in-with-facebook)
+- [Names](#names)
 - [Members only](#members-only)
 - [Druxt](#druxt)
 - [JSON:API](#jsonapi)
@@ -30,7 +31,8 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - Show everybody when a thing is free, but never who booked it.
 - Hide everything until somebody signs in, for a private place such as a family holiday house.
 - Let members sign in with Facebook, or with a code sent to their email address, if you want that.
-- Show members' names only to approvers, and to the members who take turns with them. Members can see who approves.
+- Show members by name instead of username, if you want that.
+- Show who a member is only to approvers, and to the members who take turns with them. Members can see who approves.
 
 A frontend provides the calendar and booking form, through JSON:API. The base recipe sets up the content types and roles, and the Druxt recipe adds what a [Druxt](https://druxtjs.org) site needs.
 
@@ -53,6 +55,7 @@ It adds the thing, booking, closure and season content types, adds the Member an
 To try Keyholder with sample content, apply the demo recipe to a new site instead:
 
 ```bash
+composer require drupal/realname
 php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_demo
 ```
 
@@ -84,7 +87,7 @@ composer require drupal/social_auth_facebook
 php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_facebook
 ```
 
-You need your own app from [Meta for Developers](https://developers.facebook.com/apps). Give it this redirect address: `https://example.com/user/login/facebook/callback`. Then add the app's ID, secret and Graph API version at `/admin/config/social-api/social-auth/facebook`. The login page links to Facebook once all three are set. To keep the secret out of exported configuration, put it in `settings.php`:
+You need your own app from [Meta for Developers](https://developers.facebook.com/apps). Give it this redirect address: `https://example.com/user/login/facebook/callback`. Then add the app's ID, a placeholder for the secret, and the Graph API version at `/admin/config/social-api/social-auth/facebook`. The login page links to Facebook once all three are set. Put the real secret only in `settings.php`, as what is in the form ends up in exported configuration:
 
 ```php
 $config['social_auth_facebook.settings']['client_secret'] = getenv('FACEBOOK_SECRET');
@@ -93,6 +96,17 @@ $config['social_auth_facebook.settings']['client_secret'] = getenv('FACEBOOK_SEC
 If the email address already has an account here, the member logs in once to link the two. New people wait for an administrator to approve them, and then need the Member role.
 
 A decoupled site starts at `/oauth/authorize/facebook`, with the same parameters as `/oauth/authorize`.
+
+## Names
+
+Members can give a name to show instead of their username. This is optional.
+
+```bash
+composer require drupal/realname
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_names
+```
+
+Each account then has a Name field. Without a name, the username still shows.
 
 ## Members only
 
@@ -119,6 +133,12 @@ drush simple-oauth:generate-keys ../keys
 It gives every thing an address and a picture, makes a list of things the front page, adds a main menu, and lets members sign in and out through Drupal. If you already have things, give them addresses at `/admin/config/search/path/update_bulk`.
 
 Save the two key paths at `/admin/config/people/simple_oauth`. Then edit the _Keyholder Druxt site_ consumer at `/admin/config/services/consumer`, and set its redirect URI to your site's address, ending in `/callback`.
+
+Booking mails link to Drupal. To link to your own site, set `booking_url` in `keyholder.settings`, with `{uuid}` or `{id}` where the booking's id goes:
+
+```bash
+drush config:set keyholder.settings booking_url 'https://example.com/booking/{uuid}'
+```
 
 ## JSON:API
 

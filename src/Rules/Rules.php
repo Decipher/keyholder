@@ -306,12 +306,14 @@ final class Rules {
   }
 
   /**
-   * Whether any of a booking's things needs approval.
+   * Whether any of a booking's things needs approval, on any of its dates.
    */
   private static function needsApproval(Booking $booking, Context $context): bool {
     foreach ($booking->things as $id) {
-      if ($context->rule($context->things[$id], 'needsApproval', $booking->start)) {
-        return TRUE;
+      foreach (Time::dates($booking->start, $booking->end) as $date) {
+        if ($context->rule($context->things[$id], 'needsApproval', $date)) {
+          return TRUE;
+        }
       }
     }
     return FALSE;
@@ -370,22 +372,16 @@ final class Rules {
     $min = $context->rule($first, 'minLength', $request->start);
     $max = $context->rule($first, 'maxLength', $request->start);
     $step = max(1, (int) $context->rule($first, 'lengthStep', $request->start));
-    $params = [
-      '@min' => $min,
-      '@max' => $max,
-      '@step' => $step,
-      '@unit' => $unit,
-      '@units' => self::units($unit, 2),
-      '@length' => $length,
-    ];
+    // Each only has what its message says, so rooms with the same limit match.
+    $units = ['@unit' => $unit, '@units' => self::units($unit, 2)];
     if ($length < $min) {
-      return [new Violation('too_short', 'The shortest booking is @min @units.', $params)];
+      return [new Violation('too_short', 'The shortest booking is @min @units.', ['@min' => $min] + $units)];
     }
     if ($length > $max) {
-      return [new Violation('too_long', 'The longest booking is @max @units.', $params)];
+      return [new Violation('too_long', 'The longest booking is @max @units.', ['@max' => $max] + $units)];
     }
     if ($length % $step !== 0) {
-      return [new Violation('length_step', 'Book in blocks of @step @units.', $params)];
+      return [new Violation('length_step', 'Book in blocks of @step @units.', ['@step' => $step] + $units)];
     }
     return [];
   }
@@ -554,25 +550,31 @@ final class Rules {
   }
 
   /**
-   * Checks the season is not kept for someone else's turn.
+   * Checks no date is in a season kept for someone else's turn.
    */
   private static function checkTurn(Booking $request, Context $context, Thing $first, string $now): array {
-    $season = $context->season($first, $request->start);
-    if (!$season instanceof Season) {
-      return [];
+    // The turn moves on each year, so one year of dates is not enough. A
+    // longer booking than this is refused for its length.
+    $limit = max(366, (int) $context->rule($first, 'maxLength', $request->start));
+    foreach (Time::dates($request->start, $request->end, $limit) as $date) {
+      $season = $context->season($first, $date);
+      if (!$season instanceof Season) {
+        continue;
+      }
+      $from = $season->startOf($date);
+      $opens = $season->opensOn($from);
+      if (in_array($season->turn($from), [NULL, $request->member], TRUE) || Time::date($now) >= $opens) {
+        continue;
+      }
+      // Whose turn it is stays out of the message, which anyone may cause.
+      return [
+        new Violation('not_your_turn', "@season is someone else's turn until @date.", [
+          '@season' => $season->label,
+          '@date' => $opens,
+        ]),
+      ];
     }
-    $from = $season->startOf($request->start);
-    $opens = $season->opensOn($from);
-    if (in_array($season->turn($from), [NULL, $request->member], TRUE) || Time::date($now) >= $opens) {
-      return [];
-    }
-    // Whose turn it is stays out of the message, which anyone may cause.
-    return [
-      new Violation('not_your_turn', "@season is someone else's turn until @date.", [
-        '@season' => $season->label,
-        '@date' => $opens,
-      ]),
-    ];
+    return [];
   }
 
   /**
@@ -672,22 +674,38 @@ final class Rules {
 
   /**
    * Checks the request against confirmed bookings and the member's own.
+   *
+   * Someone else's dates are named only as far as the request reaches, and as
+   * one stretch where they touch, so nobody learns when others come and go.
    */
   private static function checkClashes(Booking $request, Context $context): array {
     $violations = [];
+    $theirs = ['taken' => [], 'held' => []];
     foreach ($context->bookings as $other) {
       if ($other->id !== NULL && $other->id === $request->id || !$context->clash($request, $other)) {
         continue;
       }
+      $own = $other->member === $request->member;
       $params = ['@start' => $other->start, '@end' => $other->end];
+      $shared = [max($request->start, $other->start), min($request->end, $other->end)];
       if ($other->holds()) {
-        $violations[] = new Violation('taken', 'Taken from @start to @end.', $params);
+        if ($own) {
+          $violations[] = new Violation('taken', 'Taken from @start to @end.', $params);
+        }
+        else {
+          $theirs['taken'][] = $shared;
+        }
       }
-      elseif ($other->state === Booking::WAITING && $other->member === $request->member) {
+      elseif ($other->state === Booking::WAITING && $own) {
         $violations[] = new Violation('own_waiting', 'You already asked for @start to @end. Cancel that request first.', $params + ['@id' => $other->id]);
       }
       elseif ($other->state === Booking::WAITING && $context->settings->waitingHoldsDates) {
-        $violations[] = new Violation('held', 'Someone has asked for @start to @end.', $params);
+        $theirs['held'][] = $shared;
+      }
+    }
+    foreach (['taken' => 'Taken from @start to @end.', 'held' => 'Someone has asked for @start to @end.'] as $code => $message) {
+      foreach (Time::join($theirs[$code]) as [$start, $end]) {
+        $violations[] = new Violation($code, $message, ['@start' => $start, '@end' => $end]);
       }
     }
     return $violations;

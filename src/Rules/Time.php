@@ -38,6 +38,30 @@ final class Time {
   }
 
   /**
+   * Joins stretches that overlap, or where one starts as another ends.
+   *
+   * @param list<array{string, string}> $stretches
+   *   A start and an end each.
+   *
+   * @return list<array{string, string}>
+   *   As few stretches as cover the same time, in order.
+   */
+  public static function join(array $stretches): array {
+    sort($stretches);
+    $joined = [];
+    foreach ($stretches as [$start, $end]) {
+      $last = count($joined) - 1;
+      if ($last >= 0 && $start <= $joined[$last][1]) {
+        $joined[$last] = [$joined[$last][0], max($joined[$last][1], $end)];
+      }
+      else {
+        $joined[] = [$start, $end];
+      }
+    }
+    return $joined;
+  }
+
+  /**
    * Parses a date or moment.
    */
   public static function parse(string $value): \DateTimeImmutable {
@@ -84,6 +108,29 @@ final class Time {
    */
   public static function addDays(string $date, int $days): string {
     return self::parse($date)->modify(sprintf('%+d days', $days))->format('Y-m-d');
+  }
+
+  /**
+   * Every date a booking uses, up to a limit.
+   *
+   * The day a stay or hire ends is not one, as the next one can start then.
+   *
+   * @param string $start
+   *   The first moment or date.
+   * @param string $end
+   *   The moment or date after the last.
+   * @param int $limit
+   *   The most dates. A year of them meets every season.
+   *
+   * @return \Generator<string>
+   *   Dates, "YYYY-MM-DD".
+   */
+  public static function dates(string $start, string $end, int $limit = 366): \Generator {
+    $date = self::date($start);
+    for ($i = 0; $i === 0 || $i < $limit && $date < self::date($end); $i++) {
+      yield $date;
+      $date = self::addDays($date, 1);
+    }
   }
 
   /**

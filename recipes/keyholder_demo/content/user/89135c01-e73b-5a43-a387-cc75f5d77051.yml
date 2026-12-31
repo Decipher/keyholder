@@ -33,3 +33,6 @@ default:
       target_id: member
     -
       target_id: approver
+  field_display_name:
+    -
+      value: 'Petra V.'

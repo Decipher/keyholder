@@ -23,7 +23,7 @@ export
 # Resolve a relative TMPDIR to an absolute path so build/-dir tools (which
 # chdir into build) can still find it. No-op when unset or already absolute.
 ifdef TMPDIR
-export TMPDIR := $(abspath $(TMPDIR))
+override TMPDIR := $(abspath $(TMPDIR))
 endif
 
 # Resolve the site URL through the shared `eddy-info` resolver so `drush`

@@ -438,7 +438,7 @@ final class BookingHooks {
     $name = $field_definition->getName();
     [$private, $permission] = match ($field_definition->getTargetEntityTypeId()) {
       'node' => [in_array($name, [...self::PRIVATE_FIELDS, ...Steps::PRIVATE_FIELDS], TRUE), 'administer bookings'],
-      'user' => [$name === 'name', 'access user profiles'],
+      'user' => [in_array($name, ['name', 'field_display_name'], TRUE), 'access user profiles'],
       default => [FALSE, ''],
     };
     if (!$private) {
@@ -507,8 +507,9 @@ final class BookingHooks {
     if ($key === 'steps_left') {
       $lines[] = 'Some important steps for leaving are not ticked off. If you did them, open your booking and tick them.';
     }
-    if ($booking->id) {
-      $lines[] = $this->entityTypeManager->getStorage('node')->load($booking->id)?->toUrl('canonical', ['absolute' => TRUE])->toString() ?? '';
+    $node = $booking->id ? $this->entityTypeManager->getStorage('node')->load($booking->id) : NULL;
+    if ($node instanceof NodeInterface) {
+      $lines[] = $this->store->url($node);
     }
     $message['body'] = array_filter($lines);
   }

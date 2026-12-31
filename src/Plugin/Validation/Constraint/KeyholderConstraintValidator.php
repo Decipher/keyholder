@@ -48,7 +48,9 @@ final class KeyholderConstraintValidator extends ConstraintValidator implements 
     }
     if ($entity->bundle() === 'closure') {
       [$start, $end] = [(string) $entity->get('field_start')->value, (string) $entity->get('field_end')->value];
-      if ($start !== '' && $end !== '' && $end <= $start) {
+      // A day without a time starts at midnight.
+      $moment = fn (string $text): string => strlen($text) === 10 ? $text . 'T00:00' : substr($text, 0, 16);
+      if ($start !== '' && $end !== '' && $moment($end) <= $moment($start)) {
         $this->context->buildViolation($constraint->backwards)->setCode('end_before_start')->addViolation();
       }
     }

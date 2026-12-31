@@ -6,3 +6,4 @@ timezone: ''
 frozen_now: ''
 steps_days: 7
 members_only: false
+booking_url: ''

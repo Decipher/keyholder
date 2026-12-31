@@ -3,6 +3,7 @@ description: 'A made-up club with sample things, members and bookings. Only for 
 type: Site
 recipes:
   - keyholder_base
+  - keyholder_names
 config:
   actions:
     keyholder.settings:

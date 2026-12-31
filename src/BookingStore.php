@@ -16,6 +16,7 @@ use Drupal\keyholder\Rules\Time;
 use Drupal\keyholder\Rules\Violation;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -37,7 +38,7 @@ final readonly class BookingStore {
   public const string CACHE_TAG = 'keyholder:availability';
 
   /**
-   * How long to wait for another booking of the same things to finish. */
+   * How many seconds to wait for other bookings of the same things. */
   private const int LOCK_WAIT = 10;
 
   public function __construct(
@@ -46,6 +47,7 @@ final readonly class BookingStore {
     #[Autowire(service: 'lock')]
     private LockBackendInterface $lock,
     private TimeInterface $time,
+    private Connection $database,
   ) {}
 
   /**
@@ -212,6 +214,16 @@ final readonly class BookingStore {
   }
 
   /**
+   * The address of a booking, for the people it is sent to.
+   */
+  public function url(NodeInterface $booking): string {
+    $url = (string) $this->configFactory->get('keyholder.settings')->get('booking_url');
+    return $url === ''
+      ? $booking->toUrl('canonical', ['absolute' => TRUE])->toString()
+      : strtr($url, ['{uuid}' => (string) $booking->uuid(), '{id}' => (string) $booking->id()]);
+  }
+
+  /**
    * How many seconds an answer that depends on the time may be cached.
    *
    * Every time zone is some quarters of an hour from UTC, so a new hour or day
@@ -335,8 +347,9 @@ final readonly class BookingStore {
   /**
    * Takes a lock for each place a booking touches, in a fixed order.
    *
-   * Held until the request ends, so a second booking of the same things
-   * waits, then reads storage after the first has saved.
+   * A second booking of the same things waits, then reads storage after the
+   * first has saved. A check keeps the locks for the save that follows it. The
+   * save gives them back once it is kept or undone, before any mail is sent.
    *
    * A move locks the place it leaves too, so it cannot cross with a decision
    * made there.
@@ -359,10 +372,20 @@ final readonly class BookingStore {
     }
     $roots = array_unique($roots);
     sort($roots);
-    foreach ($roots as $root) {
-      $name = 'keyholder:' . $root;
-      if (!$this->lock->acquire($name, 30.0) && ($this->lock->wait($name, self::LOCK_WAIT) || !$this->lock->acquire($name, 30.0))) {
-        return FALSE;
+    $names = array_map(fn (mixed $root): string => 'keyholder:' . $root, $roots);
+    if ($this->database->inTransaction()) {
+      $this->database->transactionManager()->addPostTransactionCallback(function () use ($names): void {
+        array_map($this->lock->release(...), $names);
+      });
+    }
+    $until = microtime(TRUE) + self::LOCK_WAIT;
+    foreach ($names as $name) {
+      // Several may wait for one lock, so somebody else can be first each time.
+      while (!$this->lock->acquire($name, 30.0)) {
+        $left = (int) ceil($until - microtime(TRUE));
+        if ($left <= 0 || $this->lock->wait($name, $left)) {
+          return FALSE;
+        }
       }
     }
     return TRUE;
@@ -493,7 +516,32 @@ final readonly class BookingStore {
     unset($slot);
     $order = fn (array $slot): array => [$slot['start'], (string) $slot['part']];
     usort($slots, fn (array $a, array $b): int => $order($a) <=> $order($b));
-    return $slots;
+    return $this->joinSlots($slots);
+  }
+
+  /**
+   * Joins slots where one starts as another ends, if they are the same kind.
+   *
+   * Nobody then sees where one party leaves and the next arrives. Requests
+   * that overlap stay apart, as several people can wait for one date.
+   *
+   * @param array<int, array{start: string, end: string, status: string, part: ?string, reason: ?string}> $slots
+   *   The slots, by start.
+   *
+   * @return array<int, array{start: string, end: string, status: string, part: ?string, reason: ?string}>
+   *   The slots that are left, by start.
+   */
+  private function joinSlots(array $slots): array {
+    $joined = [];
+    $ending = [];
+    foreach ($slots as $slot) {
+      $kind = serialize([$slot['status'], $slot['part'], $slot['reason']]);
+      $at = $ending[$kind][$slot['start']] ?? count($joined);
+      unset($ending[$kind][$slot['start']]);
+      $joined[$at] = ['end' => $slot['end']] + ($joined[$at] ?? $slot);
+      $ending[$kind][$slot['end']] = $at;
+    }
+    return $joined;
   }
 
   /**

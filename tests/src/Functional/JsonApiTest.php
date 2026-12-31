@@ -114,15 +114,28 @@ final class JsonApiTest extends JsonApiTestBase {
     $request = $document['data']['id'];
     [$status] = $this->patch($request, 'imogen', ['field_state' => 'confirmed']);
     $this->assertSame(422, $status);
+
+    // A decision cannot also rewrite the member's note.
+    [$status] = $this->patch($request, 'imogen', ['field_note' => 'For the choir']);
+    $this->assertSame(200, $status);
+    [$status] = $this->patch($request, 'petra', [
+      'field_state' => 'confirmed',
+      'field_note' => 'Not what they wrote',
+    ]);
+    $this->assertSame(422, $status);
+    [, $document] = $this->call('GET', 'node/booking/' . $request, 'imogen');
+    $this->assertSame('waiting', $document['data']['attributes']['field_state']);
+    $this->assertSame('For the choir', $document['data']['attributes']['field_note']);
   }
 
   /**
    * An approver decides about their own things only.
    */
   private function checkApprover(): void {
-    $query = ['include' => 'field_things', 'page' => ['limit' => 50]];
+    $query = ['include' => 'field_things,uid', 'page' => ['limit' => 50]];
     [, $document] = $this->call('GET', 'node/booking', 'petra', query: $query);
-    $titles = array_map(fn (array $item): string => $item['attributes']['title'], $document['included']);
+    $titles = array_map(fn (array $item): string => $item['attributes']['title'] ?? $item['attributes']['display_name'], $document['included']);
+    $this->assertContains('Marek S.', $titles);
     $this->assertContains('Club hall', $titles);
     $this->assertNotContains('Tennis court', $titles);
 
@@ -148,6 +161,8 @@ final class JsonApiTest extends JsonApiTestBase {
       ['node/season', ['filter' => ['field_rotation.id' => $this->user('rosa')->uuid()]]],
       ['node/bookable', ['filter' => ['field_approvers.name' => 'petra']]],
       ['user/user', ['filter' => ['name' => 'petra']]],
+      ['user/user', ['filter' => ['field_display_name' => 'Petra V.']]],
+      ['node/bookable', ['filter' => ['field_approvers.field_display_name' => 'Petra V.']]],
       ['node/bookable', ['filter' => ['field_arrival_steps.text' => ['operator' => 'CONTAINS', 'value' => '24']]]],
     ];
     foreach ($private as [$path, $query]) {

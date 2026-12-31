@@ -90,6 +90,7 @@ qrcode
 qrencode
 quillbrook
 quoll
+realname
 rector
 refinable
 renovatebot

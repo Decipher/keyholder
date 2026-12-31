@@ -26,3 +26,6 @@ keyholder.settings:
     members_only:
       type: boolean
       label: 'Visitors see nothing until they sign in'
+    booking_url:
+      type: string
+      label: 'The link to a booking in mails, with {uuid} or {id} in it. Empty links to Drupal.'
