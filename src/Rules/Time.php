@@ -87,6 +87,23 @@ final class Time {
   }
 
   /**
+   * Every date a booking uses, up to a year of them.
+   *
+   * The day a stay or hire ends is not one, as the next one can start then.
+   *
+   * @return \Generator<string>
+   *   Dates, "YYYY-MM-DD".
+   */
+  public static function dates(string $start, string $end): \Generator {
+    $date = self::date($start);
+    // A season comes once a year, so more dates would meet the same ones.
+    for ($i = 0; $i === 0 || $i < 366 && $date < self::date($end); $i++) {
+      yield $date;
+      $date = self::addDays($date, 1);
+    }
+  }
+
+  /**
    * A date plus an ISO 8601 period, such as P14D or P6M.
    */
   public static function addPeriod(string $date, string $period): string {
