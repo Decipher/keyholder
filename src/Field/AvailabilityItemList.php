@@ -12,7 +12,7 @@ use Drupal\node\NodeInterface;
  * The times a thing is taken, waiting or closed, from now on.
  *
  * Computed on read, so members see availability through ordinary JSON:API
- * without any booking's owner, name or note.
+ * without any booking's owner, name or note. Bookings that touch are one.
  *
  * @extends \Drupal\Core\Field\FieldItemList<\Drupal\Core\Field\FieldItemInterface>
  */

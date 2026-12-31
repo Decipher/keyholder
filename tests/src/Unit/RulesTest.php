@@ -14,6 +14,7 @@ use Drupal\keyholder\Rules\Thing;
 use Drupal\keyholder\Rules\Time;
 use Drupal\Tests\keyholder\Fixtures\Quillbrook as Q;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -181,7 +182,7 @@ final class RulesTest extends TestCase {
    */
   public function testWaitingRequestsHoldDatesWhenSet(): void {
     $request = $this->ask(['cabin'], Q::day(20), Q::day(22), 2);
-    $this->assertSame(['held', 'held'], $this->codes($request, $this->context(new Settings(waitingHoldsDates: TRUE))));
+    $this->assertSame(['held'], $this->codes($request, $this->context(new Settings(waitingHoldsDates: TRUE))));
   }
 
   /**
@@ -447,6 +448,38 @@ final class RulesTest extends TestCase {
     $this->assertSame('reason_required', $cancel($own, NULL)->violations[0]->code);
     $this->assertSame(Booking::CANCELLED, $cancel($own, 'Going home early.')->booking->state);
     $this->assertSame('started', $cancel($own->with(['member' => 'rosa']), 'Going home early.')->violations[0]->code);
+  }
+
+  /**
+   * A refusal names other people's dates only as far as was asked.
+   */
+  #[TestWith(['confirmed', 'taken'])]
+  #[TestWith(['waiting', 'held'])]
+  public function testRefusalNamesOnlyTheAskedDates(string $state, string $code): void {
+    $theirs = fn (string $room, int $from, int $to, string $member = 'rosa'): Booking => new Booking($room . $from, [$room], Q::day($from), Q::day($to), $member, state: $state);
+    $said = function (Booking $request, Booking ...$others): array {
+      $context = $this->house(...$others);
+      $context = new Context($context->things, $context->bookings, [], new Settings(waitingHoldsDates: TRUE));
+      return array_map(
+        fn (Violation $v): array => [$v->code, $v->params['@start'], $v->params['@end']],
+        array_values(array_filter(Rules::validate($request, $context, Q::NOW), fn (Violation $v): bool => isset($v->params['@start']))),
+      );
+    };
+    $long = $theirs('attic', 12, 19);
+    $this->assertSame([[$code, Q::day(14), Q::day(15)]], $said($this->ask(['attic'], Q::day(14), Q::day(15)), $long));
+    $this->assertSame([[$code, Q::day(12), Q::day(13)]], $said($this->ask(['attic'], Q::day(10), Q::day(13)), $long));
+
+    // A long request does not list who comes and goes either.
+    $next = $theirs('attic', 19, 21, 'callum');
+    $later = $theirs('attic', 23, 24, 'callum');
+    $this->assertSame([
+      [$code, Q::day(12), Q::day(21)],
+      [$code, Q::day(23), Q::day(24)],
+    ], $said($this->ask(['attic'], Q::day(10), Q::day(26)), $later, $next, $long));
+
+    // People see all of their own.
+    $own = $state === 'waiting' ? 'own_waiting' : 'taken';
+    $this->assertSame([[$own, Q::day(12), Q::day(19)]], $said($this->ask(['attic'], Q::day(14), Q::day(15)), $theirs('attic', 12, 19, Q::ME)));
   }
 
 }

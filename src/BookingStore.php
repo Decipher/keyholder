@@ -516,7 +516,32 @@ final readonly class BookingStore {
     unset($slot);
     $order = fn (array $slot): array => [$slot['start'], (string) $slot['part']];
     usort($slots, fn (array $a, array $b): int => $order($a) <=> $order($b));
-    return $slots;
+    return $this->joinSlots($slots);
+  }
+
+  /**
+   * Joins slots where one starts as another ends, if they are the same kind.
+   *
+   * Nobody then sees where one party leaves and the next arrives. Requests
+   * that overlap stay apart, as several people can wait for one date.
+   *
+   * @param array<int, array{start: string, end: string, status: string, part: ?string, reason: ?string}> $slots
+   *   The slots, by start.
+   *
+   * @return array<int, array{start: string, end: string, status: string, part: ?string, reason: ?string}>
+   *   The slots that are left, by start.
+   */
+  private function joinSlots(array $slots): array {
+    $joined = [];
+    $ending = [];
+    foreach ($slots as $slot) {
+      $kind = serialize([$slot['status'], $slot['part'], $slot['reason']]);
+      $at = $ending[$kind][$slot['start']] ?? count($joined);
+      unset($ending[$kind][$slot['start']]);
+      $joined[$at] = ['end' => $slot['end']] + ($joined[$at] ?? $slot);
+      $ending[$kind][$slot['end']] = $at;
+    }
+    return $joined;
   }
 
   /**
