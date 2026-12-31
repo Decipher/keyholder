@@ -507,8 +507,9 @@ final class BookingHooks {
     if ($key === 'steps_left') {
       $lines[] = 'Some important steps for leaving are not ticked off. If you did them, open your booking and tick them.';
     }
-    if ($booking->id) {
-      $lines[] = $this->entityTypeManager->getStorage('node')->load($booking->id)?->toUrl('canonical', ['absolute' => TRUE])->toString() ?? '';
+    $node = $booking->id ? $this->entityTypeManager->getStorage('node')->load($booking->id) : NULL;
+    if ($node instanceof NodeInterface) {
+      $lines[] = $this->store->url($node);
     }
     $message['body'] = array_filter($lines);
   }
