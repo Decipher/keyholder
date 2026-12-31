@@ -306,12 +306,14 @@ final class Rules {
   }
 
   /**
-   * Whether any of a booking's things needs approval.
+   * Whether any of a booking's things needs approval, on any of its dates.
    */
   private static function needsApproval(Booking $booking, Context $context): bool {
     foreach ($booking->things as $id) {
-      if ($context->rule($context->things[$id], 'needsApproval', $booking->start)) {
-        return TRUE;
+      foreach (Time::dates($booking->start, $booking->end) as $date) {
+        if ($context->rule($context->things[$id], 'needsApproval', $date)) {
+          return TRUE;
+        }
       }
     }
     return FALSE;
@@ -548,25 +550,28 @@ final class Rules {
   }
 
   /**
-   * Checks the season is not kept for someone else's turn.
+   * Checks no date is in a season kept for someone else's turn.
    */
   private static function checkTurn(Booking $request, Context $context, Thing $first, string $now): array {
-    $season = $context->season($first, $request->start);
-    if (!$season instanceof Season) {
-      return [];
+    foreach (Time::dates($request->start, $request->end) as $date) {
+      $season = $context->season($first, $date);
+      if (!$season instanceof Season) {
+        continue;
+      }
+      $from = $season->startOf($date);
+      $opens = $season->opensOn($from);
+      if (in_array($season->turn($from), [NULL, $request->member], TRUE) || Time::date($now) >= $opens) {
+        continue;
+      }
+      // Whose turn it is stays out of the message, which anyone may cause.
+      return [
+        new Violation('not_your_turn', "@season is someone else's turn until @date.", [
+          '@season' => $season->label,
+          '@date' => $opens,
+        ]),
+      ];
     }
-    $from = $season->startOf($request->start);
-    $opens = $season->opensOn($from);
-    if (in_array($season->turn($from), [NULL, $request->member], TRUE) || Time::date($now) >= $opens) {
-      return [];
-    }
-    // Whose turn it is stays out of the message, which anyone may cause.
-    return [
-      new Violation('not_your_turn', "@season is someone else's turn until @date.", [
-        '@season' => $season->label,
-        '@date' => $opens,
-      ]),
-    ];
+    return [];
   }
 
   /**

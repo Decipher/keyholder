@@ -328,6 +328,22 @@ final class SeasonsTest extends TestCase {
   }
 
   /**
+   * A stay cannot run into someone else's turn by starting before it.
+   */
+  public function testStayRunsIntoTurn(): void {
+    $context = $this->context(['lodge' => ['ahead' => 'P2Y']], ['seasons' => [$this->christmas()]]);
+    $rosa = $this->booking('wombat', '2027-12-18', '2027-12-22')->with(['member' => 'rosa']);
+    $codes = fn (Booking $b): array => $this->codes($b, $context);
+    $this->assertSame(['not_your_turn'], $codes($rosa));
+    $this->assertSame([], $codes($rosa->with(['member' => Q::ME])));
+    // They leave on the day it starts, or arrive on the day it ends.
+    $this->assertSame([], $codes($rosa->with(['end' => '2027-12-20'])));
+    $this->assertSame([], $codes($rosa->with(['start' => '2028-01-05', 'end' => '2028-01-08'])));
+    // Christmas 2028 is Callum's, and this stay is longer than the rules allow.
+    $this->assertSame(['too_long', 'not_your_turn'], $codes($this->booking('wombat', '2028-01-05', '9999-01-05')));
+  }
+
+  /**
    * History counts a member's confirmed bookings of the place, by season.
    */
   public function testHistory(): void {
@@ -376,6 +392,10 @@ final class SeasonsTest extends TestCase {
     $state = fn (Booking $b): string => Rules::transition($b, 'submit', Q::ME, FALSE, $context, Q::NOW)->booking->state;
     $this->assertSame(Booking::CONFIRMED, $state($this->booking('wagtail', '2027-05-10', '2027-05-12')));
     $this->assertSame(Booking::WAITING, $state($this->booking('wagtail', '2027-04-10', '2027-04-12')));
+    // A stay that is only partly in the season needs it too, on either side.
+    $this->assertSame(Booking::WAITING, $state($this->booking('wagtail', '2027-04-29', '2027-05-02')));
+    $this->assertSame(Booking::WAITING, $state($this->booking('wagtail', '2027-07-30', '2027-08-02')));
+    $this->assertSame(Booking::CONFIRMED, $state($this->booking('wagtail', '2027-07-30', '2027-08-01')));
   }
 
   /**
