@@ -16,6 +16,7 @@
         "source": "https://git.drupalcode.org/project/keyholder"
     },
     "require": {
-        "php": ">=8.3"
+        "php": ">=8.3",
+        "drupal/office_hours": "^1.29"
     }
 }

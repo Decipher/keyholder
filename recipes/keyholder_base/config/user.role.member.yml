@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.booking
+  module:
+    - node
+id: member
+label: Member
+weight: 4
+is_admin: false
+permissions:
+  - 'create booking content'
+  - 'edit own booking content'

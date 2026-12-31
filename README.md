@@ -7,20 +7,47 @@ Keyholder takes bookings for things a group shares, such as a hall, a court or a
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [JSON:API](#jsonapi)
 - [Contributing](#contributing)
 - [Maintainers](#maintainers)
 
 ## Features
 
-Keyholder is in early development and does not take bookings yet.
+- Book by the hour, day or night, with opening hours, capacity, notice, and shortest and longest bookings.
+- Group things together, such as the rooms of a lodge. Each room uses the lodge's rules unless it has its own. Groups are one level deep.
+- Confirm bookings at once, or send them to an approver. Accepting one declines the requests it clashes with.
+- Close a thing for repairs, with a reason.
+- Show everybody when a thing is free, but never who booked it.
+
+A frontend provides the calendar and booking form, through JSON:API. The base recipe sets up the content types and roles.
 
 ## Requirements
 
-Drupal 11.4 or later.
+Drupal 11.4 or later, and [Office Hours](https://www.drupal.org/project/office_hours).
 
 ## Installation
 
 Install it as you would any contributed Drupal module. See [Installing modules](https://www.drupal.org/docs/extending-drupal/installing-modules).
+
+Then apply the base recipe from the web root:
+
+```bash
+php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_base
+```
+
+It adds the thing, booking and closure content types, adds the Member and Approver roles, and lets JSON:API accept changes. It adds no content or accounts.
+
+## JSON:API
+
+Things, bookings and closures are ordinary resources. Times are local to the group: `YYYY-MM-DDTHH:MM` by the hour, `YYYY-MM-DD` by the day or night. The end is the moment after the booking, so a stay ends on the day the guests leave.
+
+To decide on a booking, change only `field_state`, to `confirmed`, `declined` or `cancelled`. Declining, or cancelling somebody else's booking, also needs `field_reason`.
+
+A refused booking returns one error for each broken rule:
+
+```json
+{"status": "422", "code": "too_long", "meta": {"max": 2, "unit": "hour"}}
+```
 
 ## Contributing
 

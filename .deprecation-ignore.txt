@@ -7,3 +7,6 @@
 
 # The CI template sets SYMFONY_DEPRECATIONS_HELPER.
 %Using the SYMFONY_DEPRECATIONS_HELPER environment variable to configure test runs is deprecated in drupal:11\.5\.0%
+
+# Office Hours still declares its field plugins with annotations.
+%Using @Field(Type|Widget|Formatter) annotation for plugin with ID office_hours[a-z_]* is deprecated%

@@ -1,0 +1,490 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\keyholder;
+
+use Drupal\keyholder\Rules\Booking;
+use Drupal\keyholder\Rules\Closure;
+use Drupal\keyholder\Rules\Context;
+use Drupal\keyholder\Rules\Outcome;
+use Drupal\keyholder\Rules\Rules;
+use Drupal\keyholder\Rules\Settings;
+use Drupal\keyholder\Rules\Thing;
+use Drupal\keyholder\Rules\Time;
+use Drupal\keyholder\Rules\Violation;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Lock\LockBackendInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\node\NodeInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+/**
+ * Reads bookings, things and closures from nodes for the rules.
+ *
+ * This is the only class that knows the content model. The rules work on
+ * plain objects, so another storage needs another store and nothing else.
+ */
+final readonly class BookingStore {
+
+  /**
+   * The cache tag on every thing, cleared when any booking changes. */
+  public const string CACHE_TAG = 'keyholder:availability';
+
+  /**
+   * How long to wait for another booking of the same things to finish. */
+  private const int LOCK_WAIT = 10;
+
+  public function __construct(
+    private EntityTypeManagerInterface $entityTypeManager,
+    private ConfigFactoryInterface $configFactory,
+    #[Autowire(service: 'lock')]
+    private LockBackendInterface $lock,
+    private TimeInterface $time,
+  ) {}
+
+  /**
+   * The timezone every time is in.
+   */
+  public function timezone(): string {
+    return $this->configFactory->get('keyholder.settings')->get('timezone')
+      ?: $this->configFactory->get('system.date')->get('timezone.default')
+      ?: 'UTC';
+  }
+
+  /**
+   * Whether an account approves at least one thing a booking is for.
+   */
+  public function approvesAny(NodeInterface $booking, AccountInterface $account): bool {
+    $ids = array_column($booking->get('field_things')->getValue(), 'target_id');
+    if (!$ids || $account->isAnonymous()) {
+      return FALSE;
+    }
+    $context = $this->context($ids);
+    foreach ($ids as $id) {
+      $thing = $context->things[(string) $id] ?? NULL;
+      if ($thing && in_array((string) $account->id(), array_map(strval(...), $context->approvers($thing)), TRUE)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /**
+   * Whether an account approves every thing a booking is for.
+   */
+  public function approvesAll(NodeInterface $booking, AccountInterface $account): bool {
+    $ids = array_column($booking->get('field_things')->getValue(), 'target_id');
+    if (!$ids || $account->isAnonymous()) {
+      return FALSE;
+    }
+    $context = $this->context($ids);
+    foreach ($ids as $id) {
+      $thing = $context->things[(string) $id] ?? NULL;
+      if (!$thing || !in_array((string) $account->id(), array_map(strval(...), $context->approvers($thing)), TRUE)) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }
+
+  /**
+   * The ids of the things an account approves.
+   *
+   * @return int[]
+   *   Things that name the account, and their parts that name nobody.
+   */
+  public function approvedBy(AccountInterface $account): array {
+    if (!$this->hasField('field_approvers')) {
+      return [];
+    }
+    $things = fn (): QueryInterface => $this->entityTypeManager->getStorage('node')->getQuery()->accessCheck(FALSE)->condition('type', 'bookable');
+    $named = $things()->condition('field_approvers', $account->id())->execute();
+    $parts = $named === [] ? [] : $things()->condition('field_part_of', $named, 'IN')->notExists('field_approvers')->execute();
+    return array_map(intval(...), array_values(array_unique(array_merge($named, $parts))));
+  }
+
+  /**
+   * Whether a thing is part of a part. Only one level is allowed.
+   */
+  public function nestsTooDeep(NodeInterface $thing): bool {
+    $parent = $thing->get('field_part_of')->target_id;
+    if (!$parent) {
+      return FALSE;
+    }
+    if ((string) $parent === (string) $thing->id()) {
+      return TRUE;
+    }
+    $above = $this->loadThings([$parent])[$parent] ?? NULL;
+    if ($above !== NULL && !$above->get('field_part_of')->isEmpty()) {
+      return TRUE;
+    }
+    return !$thing->isNew() && $this->entityTypeManager->getStorage('node')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'bookable')
+      ->condition('field_part_of', $thing->id())
+      ->range(0, 1)
+      ->execute() !== [];
+  }
+
+  /**
+   * How many seconds an answer that depends on the time may be cached.
+   *
+   * Every time zone is some quarters of an hour from UTC, so a new hour or day
+   * always starts on a quarter.
+   */
+  public function cacheFor(): int {
+    return 900 - $this->time->getCurrentTime() % 900;
+  }
+
+  /**
+   * The club-local moment now, "YYYY-MM-DDTHH:MM".
+   */
+  public function now(): string {
+    // A demo can pin the clock, so its sample dates stay in the future.
+    $frozen = $this->configFactory->get('keyholder.settings')->get('frozen_now');
+    if ($frozen) {
+      return $frozen;
+    }
+    return (new \DateTimeImmutable('@' . $this->time->getCurrentTime()))
+      ->setTimezone(new \DateTimeZone($this->timezone()))
+      ->format('Y-m-d\TH:i');
+  }
+
+  /**
+   * The club-wide settings.
+   */
+  public function settings(): Settings {
+    $config = $this->configFactory->get('keyholder.settings');
+    return new Settings(
+      waitingHoldsDates: (bool) $config->get('waiting_holds_dates'),
+      onAccept: $config->get('on_accept') ?: Settings::ON_ACCEPT_DECLINE_CLASHES,
+      closureReasonPublic: (bool) ($config->get('closure_reason_public') ?? TRUE),
+    );
+  }
+
+  /**
+   * Works out what a save of a booking node means, and checks it.
+   *
+   * A new node is a request. A changed state is a decision: confirmed
+   * accepts, declined declines, cancelled cancels. Any other change is the
+   * member changing their booking.
+   */
+  public function evaluate(NodeInterface $node, AccountInterface $account): Outcome {
+    $after = $this->toBooking($node);
+    $actor = (string) $account->id();
+    $is_admin = $account->hasPermission('administer bookings') || $account->hasPermission('bypass node access');
+    $context = $this->context($after->things, $node->isNew() ? NULL : (string) $node->id(), TRUE);
+    $now = $this->now();
+
+    if ($node->isNew()) {
+      if (!$is_admin && $after->member !== $actor && !$this->approvesAll($node, $account)) {
+        return new Outcome($after, [new Violation('not_owner', 'You can only ask for a booking for yourself.')]);
+      }
+      return Rules::transition($after->with(['state' => Booking::WAITING]), 'submit', $actor, $is_admin, $context, $now);
+    }
+
+    $original = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
+    $before = $this->toBooking($original);
+    if (!$is_admin && $after->member !== $before->member) {
+      return new Outcome($before, [new Violation('not_owner', 'A booking stays with the member it was made for.')]);
+    }
+    if ($after->state !== $before->state) {
+      $action = [
+        Booking::CONFIRMED => 'accept',
+        Booking::DECLINED => 'decline',
+        Booking::CANCELLED => 'cancel',
+      ][$after->state] ?? NULL;
+      if ($action === NULL || Rules::changed($before, $after) || $before->note !== $after->note) {
+        return new Outcome($before, [new Violation('bad_state_change', 'Change the state on its own, to confirmed, declined or cancelled.')]);
+      }
+      return Rules::transition($before, $action, $actor, $is_admin, $context, $now, $after->reason);
+    }
+    return Rules::transition($before, 'change', $actor, $is_admin, $context, $now, changed: $after);
+  }
+
+  /**
+   * Takes a lock for each place a booking touches, in a fixed order.
+   *
+   * Held until the request ends, so a second booking of the same things
+   * waits, then reads storage after the first has saved.
+   *
+   * A move locks the place it leaves too, so it cannot cross with a decision
+   * made there.
+   *
+   * @param \Drupal\node\NodeInterface $booking
+   *   The booking about to be checked or saved.
+   *
+   * @return bool
+   *   FALSE when another booking held a lock for too long.
+   */
+  public function lock(NodeInterface $booking): bool {
+    $thing_ids = array_column($booking->get('field_things')->getValue(), 'target_id');
+    if (!$booking->isNew()) {
+      $saved = $this->entityTypeManager->getStorage('node')->loadUnchanged($booking->id());
+      $thing_ids = array_merge($thing_ids, array_column($saved?->get('field_things')->getValue() ?? [], 'target_id'));
+    }
+    $roots = [];
+    foreach ($this->loadThings($thing_ids) as $thing) {
+      $roots[] = $thing->get('field_part_of')->target_id ?: $thing->id();
+    }
+    $roots = array_unique($roots);
+    sort($roots);
+    foreach ($roots as $root) {
+      $name = 'keyholder:' . $root;
+      if (!$this->lock->acquire($name, 30.0) && ($this->lock->wait($name, self::LOCK_WAIT) || !$this->lock->acquire($name, 30.0))) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }
+
+  /**
+   * Builds the context for a booking of these things.
+   *
+   * @param string[] $thing_ids
+   *   Node ids of the things booked.
+   * @param string|null $exclude
+   *   A booking id to leave out, when it is the one being saved.
+   * @param bool $fresh
+   *   Whether to read bookings and closures again. Access checks load them
+   *   before the lock is taken, and somebody else may have saved since.
+   */
+  public function context(array $thing_ids, ?string $exclude = NULL, bool $fresh = FALSE): Context {
+    $family = $this->family($thing_ids);
+    $storage = $this->entityTypeManager->getStorage('node');
+    $things = array_map($this->toThing(...), $family);
+    $bookings = [];
+    $closures = [];
+    if ($family !== []) {
+      $ids = $storage->getQuery()->accessCheck(FALSE)
+        ->condition('type', 'booking')
+        ->condition('field_things', array_keys($family), 'IN')
+        ->condition('field_state', [Booking::WAITING, Booking::CONFIRMED], 'IN')
+        ->execute();
+      if ($fresh) {
+        $storage->resetCache($ids);
+      }
+      foreach ($storage->loadMultiple($ids) as $node) {
+        if ((string) $node->id() !== $exclude) {
+          $bookings[] = $this->toBooking($node);
+        }
+      }
+      $ids = $storage->getQuery()->accessCheck(FALSE)
+        ->condition('type', 'closure')
+        ->condition('field_thing', array_keys($family), 'IN')
+        ->execute();
+      if ($fresh) {
+        $storage->resetCache($ids);
+      }
+      foreach ($storage->loadMultiple($ids) as $node) {
+        $closures[] = new Closure(
+          (string) $node->get('field_thing')->target_id,
+          (string) $node->get('field_start')->value,
+          (string) $node->get('field_end')->value,
+          (string) $node->get('field_reason')->value,
+        );
+      }
+    }
+    return new Context($things, $bookings, $closures, $this->settings());
+  }
+
+  /**
+   * The things booked, their parents, and the parents' other parts.
+   *
+   * @param string[] $thing_ids
+   *   Node ids of the things booked.
+   *
+   * @return array<int|string, \Drupal\node\NodeInterface>
+   *   Thing nodes keyed by node id.
+   */
+  public function family(array $thing_ids): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $roots = [];
+    foreach ($this->loadThings($thing_ids) as $thing) {
+      $roots[] = $thing->get('field_part_of')->target_id ?: $thing->id();
+    }
+    if ($roots === []) {
+      return [];
+    }
+    $parts = $storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'bookable')
+      ->condition('field_part_of', $roots, 'IN')
+      ->execute();
+    return $storage->loadMultiple(array_unique(array_merge($roots, array_values($parts))));
+  }
+
+  /**
+   * The open slots of a thing members may see: who booked is never in them.
+   *
+   * @return array<int, array{start: string, end: string, status: string, part: ?string, reason: ?string}>
+   *   The slots, soonest first.
+   */
+  public function availability(NodeInterface $thing): array {
+    $context = $this->context([(string) $thing->id()]);
+    $now = $this->now();
+    $mine = (string) $thing->id();
+    $parent = (string) $thing->get('field_part_of')->target_id;
+    $slots = [];
+    // Only the window members can book in: from now to the furthest start.
+    $thing_rule = $context->things[$mine] ?? NULL;
+    $until = $thing_rule ? Time::addPeriod(substr($now, 0, 10), $context->rule($thing_rule, 'ahead')) : '9999';
+    $add = function (array $ids, string $start, string $end, string $status, ?string $reason = NULL) use (&$slots, $mine, $parent, $now, $until): void {
+      if ($end <= substr($now, 0, strlen($end)) || substr($start, 0, 10) > $until) {
+        return;
+      }
+      $slot = ['start' => $start, 'end' => $end, 'status' => $status, 'reason' => $reason];
+      foreach ($ids as $id) {
+        // A thing shows its own slots, its parts' slots and its parent's.
+        if ($id === $mine || $id === $parent) {
+          $slots[] = $slot + ['part' => NULL];
+          return;
+        }
+      }
+      foreach ($ids as $id) {
+        $slots[] = $slot + ['part' => $id];
+      }
+    };
+    foreach ($context->bookings as $booking) {
+      $mine_or_parts = array_filter($booking->things, fn (string $id): bool => $id === $mine || $id === $parent || ($context->things[$id]->parent ?? NULL) === $mine);
+      if ($mine_or_parts !== []) {
+        $add(array_values($mine_or_parts), $booking->start, $booking->end, $booking->holds() ? 'taken' : 'waiting');
+      }
+    }
+    foreach ($context->closures as $closure) {
+      $id = $closure->thing;
+      if ($id === $mine || $id === $parent || ($context->things[$id]->parent ?? NULL) === $mine) {
+        $add([$id], $closure->start, $closure->end, 'closed', $context->settings->closureReasonPublic ? $closure->reason : NULL);
+      }
+    }
+    // Clients know things by UUID, so parts are named that way.
+    $uuids = array_map(fn (NodeInterface $n) => $n->uuid(), $this->loadThings(array_filter(array_column($slots, 'part'))));
+    foreach ($slots as &$slot) {
+      $slot['part'] = $slot['part'] === NULL ? NULL : ($uuids[$slot['part']] ?? NULL);
+    }
+    unset($slot);
+    $order = fn (array $slot): array => [$slot['start'], (string) $slot['part']];
+    usort($slots, fn (array $a, array $b): int => $order($a) <=> $order($b));
+    return $slots;
+  }
+
+  /**
+   * Copies a booking's state and decision onto its node.
+   */
+  public function apply(NodeInterface $node, Booking $booking): void {
+    $node->set('field_state', $booking->state);
+    $node->set('field_asked_at', $booking->askedAt);
+    $node->set('field_decided_by', $booking->decidedBy);
+    $node->set('field_decided_at', $booking->decidedAt);
+    $node->set('field_reason', $booking->reason);
+    // The title is made from the booking, never typed.
+    $labels = array_map(fn (NodeInterface $n) => $n->label(), $this->loadThings($booking->things));
+    if ($labels !== []) {
+      $node->setTitle(implode(', ', $labels) . ', ' . $booking->start);
+    }
+  }
+
+  /**
+   * Reads a booking node.
+   */
+  public function toBooking(NodeInterface $node): Booking {
+    return new Booking(
+      $node->isNew() ? NULL : (string) $node->id(),
+      array_map(fn (array $item): string => (string) $item['target_id'], $node->get('field_things')->getValue()),
+      (string) $node->get('field_start')->value,
+      (string) $node->get('field_end')->value,
+      (string) $node->getOwnerId(),
+      (int) $node->get('field_people')->value,
+      $node->get('field_state')->value ?: Booking::WAITING,
+      (string) $node->get('field_note')->value,
+      $node->get('field_asked_at')->value ?: NULL,
+      $node->get('field_decided_by')->target_id ? (string) $node->get('field_decided_by')->target_id : NULL,
+      $node->get('field_decided_at')->value ?: NULL,
+      $node->get('field_reason')->value ?: NULL,
+    );
+  }
+
+  /**
+   * Reads a thing node. Empty fields are NULL, so the parent's value counts.
+   */
+  public function toThing(NodeInterface $node): Thing {
+    return new Thing(...[
+      'id' => (string) $node->id(),
+      'label' => (string) $node->label(),
+      'parent' => $node->get('field_part_of')->target_id ? (string) $node->get('field_part_of')->target_id : NULL,
+      'approvers' => array_map(fn (array $item): string => (string) $item['target_id'], $node->get('field_approvers')->getValue()),
+      'bookable' => !$node->get('field_booked_by_parts')->value,
+    ] + $this->ruleValues($node));
+  }
+
+  /**
+   * The rules a thing node sets, by their names on Thing.
+   *
+   * An empty field sets nothing, so the parent's value or the default counts.
+   *
+   * @return array<string, mixed>
+   *   Only the rules that are set.
+   */
+  public function ruleValues(NodeInterface $node): array {
+    $has = fn (string $field): bool => $node->hasField($field) && !$node->get($field)->isEmpty();
+    $values = [];
+    $map = [
+      'unit' => ['field_unit', 'string'],
+      'sleeps' => ['field_sleeps', 'int'],
+      'minLength' => ['field_min_length', 'int'],
+      'maxLength' => ['field_max_length', 'int'],
+      'ahead' => ['field_ahead', 'string'],
+      'leadDays' => ['field_lead_days', 'int'],
+      'startTime' => ['field_start_time', 'string'],
+      'endTime' => ['field_end_time', 'string'],
+      'needsApproval' => ['field_needs_approval', 'bool'],
+      'allowSelfApproval' => ['field_self_approval', 'bool'],
+    ];
+    foreach ($map as $name => [$field, $type]) {
+      if ($has($field)) {
+        $value = $node->get($field)->value;
+        $values[$name] = match ($type) {
+          'int' => (int) $value,
+          'bool' => (bool) $value,
+          default => (string) $value,
+        };
+      }
+    }
+    if ($has('field_open_hours')) {
+      // Office Hours counts days from 0 for Sunday, and times as HHMM.
+      $clock = fn ($hhmm): string => sprintf('%02d:%02d', intdiv((int) $hhmm, 100), (int) $hhmm % 100);
+      $hours = [];
+      foreach ($node->get('field_open_hours')->getValue() as $item) {
+        $day = (int) $item['day'];
+        if ($day > 6 || $item['starthours'] === NULL || $item['starthours'] === '') {
+          continue;
+        }
+        $hours[$day === 0 ? 7 : $day][] = [$clock($item['starthours']), $clock($item['endhours'])];
+      }
+      $values['openHours'] = $hours;
+    }
+    return $values;
+  }
+
+  /**
+   * Loads thing nodes by id.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   *   The things, keyed by node id.
+   */
+  private function loadThings(array $ids): array {
+    $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple(array_filter($ids));
+    return array_filter($nodes, fn (NodeInterface $n): bool => $n->bundle() === 'bookable');
+  }
+
+  /**
+   * Whether nodes have a field. They come from a recipe, so perhaps not yet.
+   */
+  private function hasField(string $name): bool {
+    return $this->entityTypeManager->getStorage('field_storage_config')->load('node.' . $name) !== NULL;
+  }
+
+}
