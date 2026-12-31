@@ -81,9 +81,6 @@ DRUPAL_VERSION=11.4.0 make build
 
 # Newest Drupal 11 beta, release candidate or stable release.
 DRUPAL_VERSION=11@beta make build
-
-# Newest stable Drupal 12 release, or newest pre-release if none.
-DRUPAL_VERSION=12 make build
 ```
 
 ```bash
@@ -95,9 +92,6 @@ DRUPAL_VERSION=11.4.0 ahoy build
 
 # Newest Drupal 11 beta, release candidate or stable release.
 DRUPAL_VERSION=11@beta ahoy build
-
-# Newest stable Drupal 12 release, or newest pre-release if none.
-DRUPAL_VERSION=12 ahoy build
 ```
 
 To keep a version for every build, add a line such as `DRUPAL_VERSION=11` to `.env`. Use it to build an older major on a PHP version that the default major doesn't support.
@@ -130,7 +124,13 @@ A patch that no longer applies fails the build. `scripts/eddy-tooling` applies t
 
 To avoid GitHub API rate limits, set the `GITHUB_TOKEN` environment variable to a GitHub personal access token. The build passes the token to its own Composer commands through `COMPOSER_AUTH` and leaves your global Composer configuration as it is.
 
-When `COMPOSER_AUTH` is already set, in your shell or in `.env`, the build uses it as it is and leaves `GITHUB_TOKEN` out. If that `COMPOSER_AUTH` holds no GitHub credentials, add the token to it as `{"github-oauth": {"github.com": "<token>"}}`, or remove it from both your shell and `.env`.
+When `COMPOSER_AUTH` is already set, in your shell or in `.env`, the build uses it as it is and leaves `GITHUB_TOKEN` out. If that `COMPOSER_AUTH` holds no GitHub credentials, remove it from both your shell and `.env`, or add the token to it in your shell:
+
+```bash
+export COMPOSER_AUTH='{"github-oauth": {"github.com": "<token>"}}'
+```
+
+Don't put this value in `.env`. `make` and `ahoy` read quotes there differently.
 
 ### Provisioning the website
 
@@ -237,6 +237,8 @@ Run the command again after you fix an error, so the baseline drops it. Commit `
 
 ## Testing
 
+The tests collect code coverage, so install the [pcov](https://github.com/krakjoe/pcov) PHP extension first. Without it, add `-- --no-coverage` to a test command.
+
 To run every test:
 
 ```bash
@@ -311,7 +313,7 @@ With Chrome, the browser reaches the webserver at `localhost`. From the Selenium
 
 Each project uses its own WebDriver port with either backend, so several projects can run FunctionalJavascript tests at the same time. The first browser start claims the first free port from 4444 and stores it in `.env`. To use a specific port, set `WEBDRIVER_PORT`.
 
-The `KeyholderFunctionalJavascriptTestBase` base class points the WebDriver endpoint at that port, so extend it in every FunctionalJavascript test. A test that extends `WebDriverTestBase` directly uses the default endpoint from `phpunit.xml`, unless it exports its own `MINK_DRIVER_ARGS_WEBDRIVER`.
+This project has no FunctionalJavascript tests yet. `phpunit.xml` points them at port 4444. If `WEBDRIVER_PORT` in `.env` is another port, export your own `MINK_DRIVER_ARGS_WEBDRIVER` with that port.
 
 ### Running specific tests
 

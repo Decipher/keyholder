@@ -12,7 +12,6 @@ CLAUDE.md          export-ignore
 .gitignore         export-ignore
 .gitlab-ci.yml     export-ignore
 .deprecation-ignore.txt export-ignore
-/LICENSE           export-ignore
 Makefile           export-ignore
 renovate.json      export-ignore
 scripts            export-ignore
