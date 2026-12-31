@@ -87,7 +87,7 @@ composer require drupal/social_auth_facebook
 php core/scripts/drupal recipe modules/contrib/keyholder/recipes/keyholder_facebook
 ```
 
-You need your own app from [Meta for Developers](https://developers.facebook.com/apps). Give it this redirect address: `https://example.com/user/login/facebook/callback`. Then add the app's ID, secret and Graph API version at `/admin/config/social-api/social-auth/facebook`. The login page links to Facebook once all three are set. To keep the secret out of exported configuration, put it in `settings.php`:
+You need your own app from [Meta for Developers](https://developers.facebook.com/apps). Give it this redirect address: `https://example.com/user/login/facebook/callback`. Then add the app's ID, a placeholder for the secret, and the Graph API version at `/admin/config/social-api/social-auth/facebook`. The login page links to Facebook once all three are set. Put the real secret only in `settings.php`, as what is in the form ends up in exported configuration:
 
 ```php
 $config['social_auth_facebook.settings']['client_secret'] = getenv('FACEBOOK_SECRET');

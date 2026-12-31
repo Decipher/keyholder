@@ -9,6 +9,7 @@ use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\node\Entity\Node;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * Tests saving bookings, and the mails that follow.
@@ -241,6 +242,80 @@ final class BookingTest extends KeyholderKernelTestBase {
     $transaction->rollBack();
     unset($transaction);
     $this->assertSame([], $this->sentMails());
+  }
+
+  /**
+   * Also when only the booking's own save was undone, not the work around it.
+   */
+  public function testNoMailWhenOnlyTheSaveWasUndone(): void {
+    $database = $this->container->get('database');
+    $kept = $this->book([$this->rooms[0]], '2027-02-12', '2027-02-14');
+    $this->sentMails();
+
+    $outer = $database->startTransaction();
+    $inner = $database->startTransaction();
+    $this->booking([$this->court], '2027-02-10T10:00', '2027-02-10T11:00')->save();
+    $this->setCurrentUser($this->approver);
+    $this->reload($kept)->set('field_state', 'confirmed')->save();
+    $inner->rollBack();
+    unset($inner);
+    $outer->commitOrRelease();
+    unset($outer);
+    $this->assertSame([], $this->sentMails());
+    $this->assertSame('waiting', $this->reload($kept)->get('field_state')->value);
+
+    // Dropping one of two rooms is a change as well.
+    $this->rooms[0]->set('field_needs_approval', 0)->save();
+    $this->rooms[1]->set('field_needs_approval', 0)->save();
+    $both = $this->book([$this->rooms[0], $this->rooms[1]], '2027-02-20', '2027-02-22');
+    $this->sentMails();
+    foreach ([TRUE, FALSE] as $undone) {
+      $outer = $database->startTransaction();
+      $inner = $database->startTransaction();
+      $this->setCurrentUser($this->member);
+      $this->reload($both)->set('field_things', [$this->rooms[0]->id()])->save();
+      $undone ? $inner->rollBack() : $inner->commitOrRelease();
+      unset($inner);
+      $outer->commitOrRelease();
+      unset($outer);
+      $this->assertCount($undone ? 0 : 1, $this->sentMails());
+    }
+    $this->setCurrentUser($this->approver);
+
+    // A save that stays still sends its mail.
+    $outer = $database->startTransaction();
+    $inner = $database->startTransaction();
+    $this->reload($kept)->set('field_state', 'confirmed')->save();
+    $inner->commitOrRelease();
+    unset($inner);
+    $outer->commitOrRelease();
+    unset($outer);
+    $this->assertCount(1, $this->sentMails());
+  }
+
+  /**
+   * A decline that was undone, then made again, sends one mail.
+   */
+  #[TestWith(['Working bee that weekend.'], 'for another reason')]
+  #[TestWith(['The roof leaks.'], 'for the same reason')]
+  public function testOneMailWhenDeclinedAgain(string $reason): void {
+    $booking = $this->book([$this->rooms[0]], '2027-02-12', '2027-02-14');
+    $this->sentMails();
+    $database = $this->container->get('database');
+    $outer = $database->startTransaction();
+    $inner = $database->startTransaction();
+    $this->decide($booking, 'declined', $this->approver, 'The roof leaks.');
+    $inner->rollBack();
+    unset($inner);
+    // The test's cache is in memory, so the rollback did not reach it.
+    $this->container->get('entity_type.manager')->getStorage('node')->resetCache([$booking->id()]);
+    $this->decide($booking, 'declined', $this->approver, $reason);
+    $outer->commitOrRelease();
+    unset($outer);
+    $this->assertSame(['imogen@example.com: Not this time: Wombat'], $this->sentMails());
+    $this->assertStringContainsString($reason, (string) $this->getMails()[0]['body']);
+    // Nothing is left behind.
+    $this->assertSame([], $this->container->get('keyvalue.database')->get('keyholder.saved')->getAll());
   }
 
   /**

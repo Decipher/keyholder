@@ -429,6 +429,13 @@ final class RulesTest extends TestCase {
     }
     // A limit both rooms share is reported once.
     $this->assertSame(['past'], $this->codes($this->ask(['attic', 'study'], Q::day(8), Q::day(9)), $this->house()));
+    // Also when they differ in something the message does not say.
+    $rooms = new Context([
+      new Thing('house', 'House', unit: 'night', maxLength: 2, ahead: 'P6M'),
+      new Thing('attic', 'Attic', parent: 'house'),
+      new Thing('study', 'Study', parent: 'house', minLength: 2),
+    ]);
+    $this->assertSame(['too_long'], $this->codes($this->ask(['attic', 'study'], Q::day(16), Q::day(19)), $rooms));
   }
 
   /**

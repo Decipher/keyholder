@@ -114,6 +114,18 @@ final class JsonApiTest extends JsonApiTestBase {
     $request = $document['data']['id'];
     [$status] = $this->patch($request, 'imogen', ['field_state' => 'confirmed']);
     $this->assertSame(422, $status);
+
+    // A decision cannot also rewrite the member's note.
+    [$status] = $this->patch($request, 'imogen', ['field_note' => 'For the choir']);
+    $this->assertSame(200, $status);
+    [$status] = $this->patch($request, 'petra', [
+      'field_state' => 'confirmed',
+      'field_note' => 'Not what they wrote',
+    ]);
+    $this->assertSame(422, $status);
+    [, $document] = $this->call('GET', 'node/booking/' . $request, 'imogen');
+    $this->assertSame('waiting', $document['data']['attributes']['field_state']);
+    $this->assertSame('For the choir', $document['data']['attributes']['field_note']);
   }
 
   /**

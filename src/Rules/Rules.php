@@ -370,22 +370,16 @@ final class Rules {
     $min = $context->rule($first, 'minLength', $request->start);
     $max = $context->rule($first, 'maxLength', $request->start);
     $step = max(1, (int) $context->rule($first, 'lengthStep', $request->start));
-    $params = [
-      '@min' => $min,
-      '@max' => $max,
-      '@step' => $step,
-      '@unit' => $unit,
-      '@units' => self::units($unit, 2),
-      '@length' => $length,
-    ];
+    // Each only has what its message says, so rooms with the same limit match.
+    $units = ['@unit' => $unit, '@units' => self::units($unit, 2)];
     if ($length < $min) {
-      return [new Violation('too_short', 'The shortest booking is @min @units.', $params)];
+      return [new Violation('too_short', 'The shortest booking is @min @units.', ['@min' => $min] + $units)];
     }
     if ($length > $max) {
-      return [new Violation('too_long', 'The longest booking is @max @units.', $params)];
+      return [new Violation('too_long', 'The longest booking is @max @units.', ['@max' => $max] + $units)];
     }
     if ($length % $step !== 0) {
-      return [new Violation('length_step', 'Book in blocks of @step @units.', $params)];
+      return [new Violation('length_step', 'Book in blocks of @step @units.', ['@step' => $step] + $units)];
     }
     return [];
   }
