@@ -12,7 +12,21 @@ services:
       - { name: needs_destruction }
   Drupal\keyholder\BookingMailer: '@keyholder.mailer'
 
+  keyholder.steps:
+    class: Drupal\keyholder\Steps
+  Drupal\keyholder\Steps: '@keyholder.steps'
+
   keyholder.error_subscriber:
     class: Drupal\keyholder\EventSubscriber\BookingErrorSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  keyholder.members_only_policy:
+    class: Drupal\keyholder\Access\MembersOnlyPolicy
+    tags:
+      - { name: access_policy }
+
+  keyholder.members_only_subscriber:
+    class: Drupal\keyholder\EventSubscriber\MembersOnlySubscriber
     tags:
       - { name: event_subscriber }

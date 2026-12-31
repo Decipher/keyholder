@@ -1,0 +1,80 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.bookable.field_ahead
+    - field.field.node.bookable.field_approvers
+    - field.field.node.bookable.field_arrival_days
+    - field.field.node.bookable.field_arrival_steps
+    - field.field.node.bookable.field_beds
+    - field.field.node.bookable.field_booked_by_parts
+    - field.field.node.bookable.field_departure_days
+    - field.field.node.bookable.field_departure_steps
+    - field.field.node.bookable.field_description
+    - field.field.node.bookable.field_end_time
+    - field.field.node.bookable.field_image
+    - field.field.node.bookable.field_lead_days
+    - field.field.node.bookable.field_length_step
+    - field.field.node.bookable.field_max_length
+    - field.field.node.bookable.field_min_length
+    - field.field.node.bookable.field_needs_approval
+    - field.field.node.bookable.field_open_hours
+    - field.field.node.bookable.field_part_of
+    - field.field.node.bookable.field_quota_max
+    - field.field.node.bookable.field_quota_period
+    - field.field.node.bookable.field_quota_unit
+    - field.field.node.bookable.field_self_approval
+    - field.field.node.bookable.field_sleeps
+    - field.field.node.bookable.field_start_time
+    - field.field.node.bookable.field_unit
+    - node.type.bookable
+  module:
+    - text
+    - user
+id: node.bookable.teaser
+targetEntityType: node
+bundle: bookable
+mode: teaser
+content:
+  field_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: -1
+    region: content
+hidden:
+  field_ahead: true
+  field_approvers: true
+  field_arrival_days: true
+  field_arrival_steps: true
+  field_beds: true
+  field_booked_by_parts: true
+  field_departure_days: true
+  field_departure_steps: true
+  field_end_time: true
+  field_lead_days: true
+  field_length_step: true
+  field_max_length: true
+  field_min_length: true
+  field_needs_approval: true
+  field_open_hours: true
+  field_part_of: true
+  field_quota_max: true
+  field_quota_period: true
+  field_quota_unit: true
+  field_self_approval: true
+  field_sleeps: true
+  field_start_time: true
+  field_unit: true
+  links: true

@@ -1,0 +1,15 @@
+name: 'Keyholder emailed code'
+description: 'Lets members sign in with a code sent to their email address, instead of a password.'
+type: Site
+install:
+  - keyholder_email_code
+  - magic_code
+config:
+  strict: false
+  actions:
+    magic_code.settings:
+      simpleConfigUpdate:
+        login_permitted_operations:
+          - login
+        # A member who mistypes five times waits 15 minutes, not six hours.
+        flood_verification.user_window: 900

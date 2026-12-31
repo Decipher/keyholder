@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.booking.field_start
     - field.field.node.booking.field_state
     - field.field.node.booking.field_things
+    - field.field.node.booking.field_ticks
     - node.type.booking
   module:
     - options
@@ -108,4 +109,5 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
-hidden: {  }
+hidden:
+  field_ticks: true

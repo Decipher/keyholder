@@ -1,0 +1,8 @@
+name: 'Keyholder emailed code'
+type: module
+description: 'Lets members sign in with a code sent to their email address, instead of a password.'
+package: Booking
+core_version_requirement: ^11.4
+dependencies:
+  - drupal:user
+  - magic_code:magic_code

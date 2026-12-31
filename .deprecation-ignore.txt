@@ -10,3 +10,29 @@
 
 # Office Hours still declares its field plugins with annotations.
 %Using @Field(Type|Widget|Formatter) annotation for plugin with ID office_hours[a-z_]* is deprecated%
+%Using @ViewsFilter annotation for plugin with ID office_hours_status is deprecated%
+
+# The rest come from modules that only the Druxt recipe installs.
+%Using @EntityType annotation for plugin with ID (consumer|oauth2_token|oauth2_token_type|oauth2_scope) is deprecated%
+%Using @Field(Type|Widget|Formatter) annotation for plugin with ID oauth2_scope_reference[a-z_]* is deprecated%
+%Using @Constraint annotation for plugin with ID Oauth2(PrivilegedConsumerField|RedirectUri|ScopeReference) is deprecated%
+%Using @Oauth2Grant annotation for plugin with ID (authorization_code|refresh_token|client_credentials) is deprecated%
+%Using @ScopeProvider annotation for plugin with ID dynamic is deprecated%
+%Using @ViewsDisplayExtender annotation for plugin with ID jsonapi_views is deprecated%
+%Providing template_preprocess_consumer\(\) is deprecated%
+%druxt_requirements without a #\[LegacyRequirementsHook\] attribute is deprecated%
+%Method "OpenIDConnectServer\\Repositories\\IdentityProviderInterface::getUserEntityByIdentifier\(\)" might add%
+%The \$(cacheable_metadata|resolved_url) not being an instance of [A-Za-z\\]+ is deprecated in decoupled_router:2\.0\.6%
+
+# Simple OAuth Revoke 3.0.0. The message does not name the caller, so PHPStan
+# is what finds this in Keyholder's own code.
+%Since symfony/http-foundation 7\.4: Request::get\(\) is deprecated%
+
+# Magic Code, which only the emailed code recipe installs.
+%Using @EntityType annotation for plugin with ID magic_code is deprecated%
+
+# Social API and Social Auth, which only the Facebook recipe installs. PHPStan
+# is what finds the login function in Keyholder's own code.
+%Using @EntityType annotation for plugin with ID social_auth is deprecated%
+%Not supporting attribute discovery in Drupal\\social_api\\Plugin\\NetworkManager is deprecated%
+%user_login_finalize\(\) is deprecated%

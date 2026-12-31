@@ -70,6 +70,8 @@ final class InstallTest extends KernelTestBase {
     $member = $this->createUser(['access content']);
     $this->setCurrentUser($member);
     $this->assertSame([], \Drupal::entityQuery('node')->accessCheck(TRUE)->execute());
+    $other = $this->createUser();
+    $this->assertFalse($other->access('view label', $member));
   }
 
 }

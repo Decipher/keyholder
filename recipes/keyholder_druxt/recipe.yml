@@ -1,0 +1,57 @@
+name: 'Keyholder Druxt'
+description: 'What a Druxt site needs from Keyholder: addresses, pictures, a front page, a menu and sign-in.'
+type: Site
+recipes:
+  - core/recipes/image_media_type
+  - keyholder_base
+install:
+  - block
+  - druxt
+  - logout_token
+  - menu_link_content
+  - olivero
+  - pathauto
+  - simple_oauth
+  - simple_oauth_revoke
+  - views
+config:
+  strict: false
+  import:
+    # Druxt draws the regions of a Drupal theme. The site's own theme stays.
+    olivero:
+      - block.block.olivero_content
+      - block.block.olivero_main_menu
+      - block.block.olivero_site_branding
+    system:
+      - system.menu.main
+  actions:
+    core.entity_form_display.node.bookable.default:
+      setComponent:
+        name: field_image
+        options:
+          type: media_library_widget
+          weight: 2
+    core.entity_view_display.node.bookable.default:
+      setComponent:
+        name: field_image
+        options:
+          type: entity_reference_entity_view
+          label: hidden
+          settings:
+            view_mode: default
+            link: false
+          weight: -1
+    system.site:
+      simpleConfigUpdate:
+        page.front: /things
+    user.role.anonymous:
+      grantPermissions:
+        - 'access content'
+        - 'access druxt resources'
+        - 'view media'
+    user.role.authenticated:
+      grantPermissions:
+        - 'access content'
+        - 'access druxt resources'
+        - 'view media'
+        - 'grant simple_oauth codes'

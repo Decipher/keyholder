@@ -30,6 +30,22 @@ final class BookingTest extends KeyholderKernelTestBase {
   }
 
   /**
+   * Changing a confirmed booking tells the member it changed.
+   */
+  public function testChangeMail(): void {
+    $booking = $this->book([$this->court], '2027-02-10T10:00', '2027-02-10T11:00');
+    $this->sentMails();
+
+    $booking->set('field_start', '2027-02-10T14:00')->set('field_end', '2027-02-10T15:00')->save();
+    $this->assertSame(['imogen@example.com: Changed: Court'], $this->sentMails());
+    $this->assertStringContainsString('2027-02-10T14:00 to 2027-02-10T15:00', $this->getMails()[0]['body']);
+
+    // Nothing that matters to the booking changed.
+    $this->reload($booking)->save();
+    $this->assertSame([], $this->sentMails());
+  }
+
+  /**
    * Accepting a request declines the one it clashes with, and tells both.
    */
   public function testApprovalDeclinesTheClash(): void {

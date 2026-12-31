@@ -1,0 +1,15 @@
+services:
+  _defaults:
+    autowire: true
+
+  keyholder_facebook.new_account_subscriber:
+    class: Drupal\keyholder_facebook\EventSubscriber\NewAccountSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  keyholder_facebook.end_session_subscriber:
+    class: Drupal\keyholder_facebook\EventSubscriber\EndSessionSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  Drupal\keyholder_facebook\BrowserSession: ~

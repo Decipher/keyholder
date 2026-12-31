@@ -4,3 +4,5 @@ closure_reason_public: true
 quota_counts_waiting: true
 timezone: ''
 frozen_now: ''
+steps_days: 7
+members_only: false

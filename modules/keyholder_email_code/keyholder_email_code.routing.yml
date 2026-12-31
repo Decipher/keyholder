@@ -1,0 +1,27 @@
+keyholder_email_code.form:
+  path: '/user/login/code'
+  defaults:
+    _form: '\Drupal\keyholder_email_code\Form\CodeSignInForm'
+    _title: 'Sign in with an emailed code'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+
+keyholder_email_code.send:
+  path: '/user/login/code'
+  defaults:
+    _controller: '\Drupal\keyholder_email_code\Controller\CodeSignInController::send'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'FALSE'
+    _format: 'json'
+    _content_type_format: 'json'
+
+keyholder_email_code.check:
+  path: '/user/login/code/check'
+  defaults:
+    _controller: '\Drupal\keyholder_email_code\Controller\CodeSignInController::check'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'FALSE'
+    _format: 'json'
+    _content_type_format: 'json'

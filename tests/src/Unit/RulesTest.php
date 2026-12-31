@@ -352,6 +352,13 @@ final class RulesTest extends TestCase {
     $later = $court->with(['start' => Q::at(13, 12), 'end' => Q::at(13, 14)]);
     $moved = Rules::transition($court, 'change', 'callum', FALSE, $context, Q::NOW, changed: $later);
     $this->assertSame(Booking::CONFIRMED, $moved->booking->state);
+    $this->assertSame('changed', $moved->mails[0]['template']);
+
+    // A waiting request that no longer needs approval is booked by a change.
+    $waiting = $court->with(['state' => Booking::WAITING]);
+    $booked = Rules::transition($waiting, 'change', 'callum', FALSE, $context, Q::NOW, changed: $later);
+    $this->assertSame(Booking::CONFIRMED, $booked->booking->state);
+    $this->assertSame('confirmed', $booked->mails[0]['template']);
   }
 
   /**

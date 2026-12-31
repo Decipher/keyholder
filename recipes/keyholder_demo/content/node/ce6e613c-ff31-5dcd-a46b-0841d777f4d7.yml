@@ -79,3 +79,20 @@ default:
   field_unit:
     -
       value: night
+  field_arrival_steps:
+    -
+      text: 'Turn on the gas at the bottle behind the cabin'
+      important: false
+    -
+      text: 'Turn on the water pump'
+      important: false
+  field_departure_steps:
+    -
+      text: 'Turn off the gas'
+      important: true
+    -
+      text: 'Turn off the water pump'
+      important: true
+    -
+      text: 'Empty the fridge and leave its door open'
+      important: false

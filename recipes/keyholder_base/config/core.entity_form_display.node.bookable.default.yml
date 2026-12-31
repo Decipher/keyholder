@@ -5,9 +5,11 @@ dependencies:
     - field.field.node.bookable.field_ahead
     - field.field.node.bookable.field_approvers
     - field.field.node.bookable.field_arrival_days
+    - field.field.node.bookable.field_arrival_steps
     - field.field.node.bookable.field_beds
     - field.field.node.bookable.field_booked_by_parts
     - field.field.node.bookable.field_departure_days
+    - field.field.node.bookable.field_departure_steps
     - field.field.node.bookable.field_description
     - field.field.node.bookable.field_end_time
     - field.field.node.bookable.field_lead_days
@@ -26,6 +28,7 @@ dependencies:
     - field.field.node.bookable.field_unit
     - node.type.bookable
   module:
+    - keyholder
     - office_hours
     - options
     - path
@@ -65,6 +68,12 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  field_arrival_steps:
+    type: keyholder_step
+    weight: 22
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   field_beds:
     type: string_textfield
     weight: 3
@@ -83,6 +92,12 @@ content:
   field_departure_days:
     type: options_buttons
     weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_departure_steps:
+    type: keyholder_step
+    weight: 23
     region: content
     settings: {  }
     third_party_settings: {  }

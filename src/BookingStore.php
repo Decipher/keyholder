@@ -21,6 +21,7 @@ use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -132,6 +133,29 @@ final readonly class BookingStore {
   }
 
   /**
+   * Whether an account approves a thing.
+   */
+  public function approves(NodeInterface $thing, AccountInterface $account): bool {
+    $context = $this->context([(string) $thing->id()]);
+    $known = $context->things[(string) $thing->id()] ?? NULL;
+    return $known !== NULL && $account->isAuthenticated() && in_array((string) $account->id(), array_map(strval(...), $context->approvers($known)), TRUE);
+  }
+
+  /**
+   * The moment the guests of a booking leave, "YYYY-MM-DDTHH:MM".
+   */
+  public function endMoment(Booking $booking): string {
+    $context = $this->context($booking->things);
+    $thing = $context->things[$booking->things[0] ?? ''] ?? NULL;
+    if ($thing === NULL) {
+      return $booking->end;
+    }
+    $unit = $context->rule($thing, 'unit');
+    // A day booking ends at midnight, after its last day.
+    return Time::startMoment($booking->end, $unit, $unit === 'night' ? $context->rule($thing, 'endTime') : '00:00');
+  }
+
+  /**
    * Whether an account takes turns at a season, or approves its things.
    */
   public function sharesTurns(NodeInterface $season, AccountInterface $account): bool {
@@ -148,6 +172,43 @@ final readonly class BookingStore {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Whether a signed-in person may see another person's name.
+   *
+   * Approvers see everyone, as anyone may ask them. Members see the approvers
+   * and the people they take turns with.
+   */
+  public function seesName(UserInterface $person, AccountInterface $account): bool {
+    if ($account->isAnonymous()) {
+      return FALSE;
+    }
+    return $this->mentions('bookable', 'field_approvers', $account->id())
+      || $this->mentions('bookable', 'field_approvers', $person->id())
+      || $this->mentions('season', 'field_rotation', $person->id(), $account->id());
+  }
+
+  /**
+   * Whether one node of a type names all of these people in a field.
+   */
+  private function mentions(string $type, string $field, int|string|null ...$people): bool {
+    if (!$this->hasField($field)) {
+      return FALSE;
+    }
+    $query = $this->entityTypeManager->getStorage('node')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', $type)
+      ->range(0, 1);
+    if ($type === 'season') {
+      // Only a published season gives anybody a turn.
+      $query->condition('status', 1);
+    }
+    foreach ($people as $id) {
+      // Each person may be a different value of the field.
+      $query->condition($query->andConditionGroup()->condition($field, $id));
+    }
+    return (bool) $query->execute();
   }
 
   /**

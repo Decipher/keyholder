@@ -1,0 +1,11 @@
+keyholder_facebook.authorize:
+  path: '/oauth/authorize/facebook'
+  defaults:
+    _controller: '\Drupal\keyholder_facebook\Controller\AuthorizeController::start'
+  methods: [GET]
+  requirements:
+    # Anybody may start to sign in.
+    _access: 'TRUE'
+    _module_dependencies: 'simple_oauth'
+  options:
+    no_cache: TRUE

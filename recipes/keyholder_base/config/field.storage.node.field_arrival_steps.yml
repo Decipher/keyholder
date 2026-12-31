@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - keyholder
+    - node
+id: node.field_arrival_steps
+field_name: field_arrival_steps
+entity_type: node
+type: keyholder_step
+settings: {  }
+module: keyholder
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

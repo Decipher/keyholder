@@ -1,0 +1,19 @@
+name: 'Keyholder members only'
+description: 'Hides everything until somebody signs in. New accounts wait for approval.'
+type: Site
+install:
+  - keyholder
+  - user
+config:
+  strict: false
+  actions:
+    # New pictures need a login too. Not every site has pictures.
+    '?field.storage.media.field_media_image':
+      setProperties:
+        settings.uri_scheme: private
+    keyholder.settings:
+      simpleConfigUpdate:
+        members_only: true
+    user.settings:
+      simpleConfigUpdate:
+        register: visitors_admin_approval
